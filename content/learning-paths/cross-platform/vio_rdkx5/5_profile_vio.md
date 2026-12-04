@@ -62,26 +62,28 @@ cat > ~/vio_measure.sh <<'EOF'
 OUT=$1; mkdir -p "$OUT"
 BAG=${BAG:-$HOME/lp2-tumvi/room1_512_vertical}
 CFG=${CFG:-$HOME/lp2-tumvi/config/tumvi_512/estimator_config.yaml}
-source /opt/tros/humble/local_setup.bash >/dev/null 2>&1
-source /userdata/vims/install/local_setup.bash >/dev/null 2>&1
-export ROS_DOMAIN_ID=42 RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
-timeout -s INT 175 ros2 launch drobotics_vio subscribe.launch.py config_path:=$CFG \
+source "$HOME/vims-replay/setup.bash" >/dev/null || exit 1
+timeout -s INT -k 10s 175 ros2 launch drobotics_vio subscribe.launch.py config_path:=$CFG \
   auto_gen_config:=False downsample_cameras_already:=False base_to_imu_tf_required:=False \
   use_sim_time:=True > "$OUT/vio.log" 2>&1 &
 sleep 8
-timeout -s INT 165 ros2 bag record -o "$OUT/vio_out" /drobotics_vio/poseimu > "$OUT/record.log" 2>&1 &
+timeout -s INT -k 10s 165 ros2 bag record -s sqlite3 -o "$OUT/vio_out" /drobotics_vio/poseimu > "$OUT/record.log" 2>&1 &
 sleep 2
-timeout -s INT 160 ros2 bag play "$BAG" --clock > "$OUT/play.log" 2>&1 &
+timeout -s INT -k 10s 160 ros2 bag play "$BAG" --clock > "$OUT/play.log" 2>&1 &
 sleep 20
-VIO=$(pgrep -f "lib/drobotics_vio/drobotics_vio_node")
+VIO=$(sed -nE 's/.*\[drobotics_vio_node-[0-9]+\]: process started with pid \[([0-9]+)\].*/\1/p' "$OUT/vio.log")
+if ! [[ "$VIO" =~ ^[0-9]+$ ]]; then
+  printf 'Could not read the VIO PID from %s\n' "$OUT/vio.log" >&2
+  exit 1
+fi
 for i in $(seq 1 100); do echo "$i $(awk '/^Pss:/{print $2}' /proc/$VIO/smaps_rollup)"; sleep 1; done > "$OUT/pss.txt" &
 for i in $(seq 1 20); do timeout 3 hrut_somstatus 2>/dev/null | awk '/bpu0:/{print $NF}'; sleep 2; done > "$OUT/bpu.txt" &
-pidstat -h -u -r -p $VIO 1 100 > "$OUT/pidstat.txt"
+LC_ALL=C pidstat -h -H -u -r -p "$VIO" 1 100 > "$OUT/pidstat.txt"
 wait
-pkill -f "lib/drobotics_vio/drobotics_vio_node"
 echo "== $(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_governor), $(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_cur_freq) kHz"
-grep -v '^#' "$OUT/pidstat.txt" | awk 'NF>10 {c+=$9; r+=$14; n++} END {printf "VIO CPU=%.1f%% RSS=%.1f MB\n", c/n, r/n/1024}'
-awk '{s+=$2; n++} END {printf "VIO PSS=%.1f MB\n", s/n/1024}' "$OUT/pss.txt"
+awk '$1 ~ /^[0-9]+$/ && NF>=15 {c+=$8; r+=$13; n++}
+     END {if (n) printf "VIO CPU=%.1f%% RSS=%.1f MiB\n", c/n, r/n/1024; else exit 1}' "$OUT/pidstat.txt"
+awk '{s+=$2; n++} END {printf "VIO PSS=%.1f MiB\n", s/n/1024}' "$OUT/pss.txt"
 awk '{s+=$1; n++} END {printf "BPU=%.1f%%\n", s/n}' "$OUT/bpu.txt"
 grep -oE '\[TIME\]: [0-9.]+ms total' "$OUT/vio.log" | grep -oE '[0-9.]+' | tail -n +20 | sort -n |
   awk '{a[NR]=$1; s+=$1} END {printf "frame time: mean=%.1f ms p50=%.1f ms p95=%.1f ms\n", s/NR, a[int(NR*0.5)], a[int(NR*0.95)]}'
@@ -89,18 +91,20 @@ EOF
 chmod +x ~/vio_measure.sh
 ```
 
-The `pidstat` columns used are `%CPU` (field 9) and `RSS` in KB (field 14). 100% CPU is one full core, so the RDK X5 has 800% in total. The frame time is the `total` value of the `[TIME]` lines that the node logs about twice per second, each for its latest frame, without the first 20 lines. It is a sample of the frames, not every frame.
+With `-H`, `pidstat` prints the timestamp in one field. The script uses `%CPU` (field 8) and `RSS` in KiB (field 13). 100% CPU is one full core, so the RDK X5 has 800% in total. The frame time is the `total` value of the `[TIME]` lines that the node logs about twice per second, each for its latest frame, without the first 20 lines. It is a sample of the frames, not every frame.
 
-Run three repetitions, and keep other work off the RDK X5 while they run. Each run takes about 3 minutes:
+Run three repetitions, and keep other work and the Foxglove bridge from page 4 off the RDK X5. Each run takes about 3 minutes:
 
 ```bash
 for r in 1 2 3; do ~/vio_measure.sh ~/vio_runs/r$r; done
 ```
 
+The example is from an earlier run with the full VIMS installation and Cyclone DDS.
+
 ```output
 == performance, 1500000 kHz
-VIO CPU=188.7% RSS=85.0 MB
-VIO PSS=72.2 MB
+VIO CPU=188.7% RSS=85.0 MiB
+VIO PSS=72.2 MiB
 BPU=0.0%
 frame time: mean=133.8 ms p50=143.6 ms p95=183.0 ms
 ...
@@ -108,19 +112,21 @@ frame time: mean=133.8 ms p50=143.6 ms p95=183.0 ms
 
 `hrut_somstatus` also tries to read some files that only `root` can read, so the script discards its error messages.
 
-To get the pose output rate, count the recorded poses on your workstation, or run `ros2 bag info ~/vio_runs/r1/vio_out` on the RDK X5 and divide the pose count by the duration.
+To get the pose output rate, count the recorded poses on your workstation, or run `ros2 bag info ~/vio_runs/r1/vio_out` on the RDK X5 after sourcing the setup from page 2 and divide the pose count by the duration.
 
 ## Results
 
-The table shows three real-time runs, each with a 100-second window after a 20-second warm-up, with the CPU fixed at 1.5 GHz:
+The table shows three real-time runs with the full VIMS installation and Cyclone DDS. Each used a 100-second window after a 20-second warm-up, with the CPU fixed at 1.5 GHz:
 
 | Run | VIO CPU | VIO RSS | VIO PSS | Frame time (mean / p50 / p95) | Pose output rate |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 188.7% | 85.0 MB | 72.2 MB | 133.8 / 143.6 / 183.0 ms | 9.25 Hz |
-| 2 | 188.4% | 85.3 MB | 72.8 MB | 135.1 / 144.6 / 180.5 ms | 9.26 Hz |
-| 3 | 188.8% | 84.9 MB | 72.3 MB | 137.5 / 146.8 / 183.9 ms | 9.11 Hz |
+| 1 | 188.7% | 85.0 MiB | 72.2 MiB | 133.8 / 143.6 / 183.0 ms | 9.25 Hz |
+| 2 | 188.4% | 85.3 MiB | 72.8 MiB | 135.1 / 144.6 / 180.5 ms | 9.26 Hz |
+| 3 | 188.8% | 84.9 MiB | 72.3 MiB | 137.5 / 146.8 / 183.9 ms | 9.11 Hz |
 
-The BPU load was 0% in every sample. This shows only that the VIO node doesn't use the BPU. Other VIMS modules, such as StereoNet depth estimation, do run on the BPU. The bag player, which stands in for the camera, used about 9% CPU and 107 MB RSS. That is the cost of the input, not of the VIO node.
+On the smaller setup from page 2 with Fast DDS, a reference run at 1.5 GHz measured 186.3% CPU, 95.5 MiB RSS, and a mean frame time of 129.4 ms. It recorded 1,318 poses and logged 1,483 image queue drops.
+
+The BPU load was 0% in every sample in the earlier runs. This shows only that the VIO node doesn't use the BPU. Other VIMS modules, such as StereoNet depth estimation, do run on the BPU. The bag player, which stands in for the camera, used about 9% CPU and 107 MB RSS. That is the cost of the input, not of the VIO node.
 
 In an earlier set of runs that alternated the `performance` and default `schedutil` governors, both governors gave the same results: 189.7 to 190.3% CPU and 9.09 to 9.27 Hz. Under this load, `schedutil` also kept the cores at 1.5 GHz.
 
@@ -128,13 +134,13 @@ For comparison, in offline bag mode the node processed all 2,821 frames in about
 
 ## Profile the VIO node with perf
 
-`perf` samples where the CPU spends its cycles. On the RDK X5, `perf_event_paranoid` is set to 2, so as the `sunrise` user you can profile user-space code of your own processes, which is what the VIO node runs.
+`perf` samples where the CPU spends its cycles. On the RDK X5, `perf_event_paranoid` is set to 2, so you can profile user-space code of your own processes, which is what the VIO node runs.
 
-Start a real-time replay as on the previous page. After the node has run for about 25 seconds, record a 30-second profile of the VIO process on the **RDK X5**:
+Start VIMS and bag playback as on the previous page, with Foxglove and its bridge stopped. After the node has run for about 25 seconds, record a 30-second profile of the VIO process on the **RDK X5**. Replace `<vio-pid>` with the PID printed by this VIO launch in `process started with pid [N]`.
 
 ```bash
-VIO=$(pgrep -f "lib/drobotics_vio/drobotics_vio_node")
-perf record -F 999 -g -e cycles:u -p $VIO -o ~/vio_perf.data -- sleep 30
+VIO="<vio-pid>"
+perf record -F 999 -g -e cycles:u -p "$VIO" -o ~/vio_perf.data -- sleep 30
 ```
 
 Show which libraries the cycles were spent in:
@@ -144,14 +150,14 @@ perf report -i ~/vio_perf.data --no-children --sort dso -g none --stdio | grep -
 ```
 
 ```output
-    23.11%  libopencv_video.so.4.5.4d
-    22.91%  libopencv_imgproc.so.4.5.4d
-    21.68%  libopencv_core.so.4.5.4d
-     9.33%  libdrobotics_vio_lib.so
-     7.92%  libc.so.6
-     7.67%  libopencv_calib3d.so.4.5.4d
-     1.97%  libddsc.so.0.10.5
-     0.95%  libm.so.6
+    23.47%  libopencv_imgproc.so.4.5.4d
+    23.39%  libopencv_video.so.4.5.4d
+    22.81%  libopencv_core.so.4.5.4d
+     8.79%  libdrobotics_vio_lib.so
+     7.83%  libopencv_calib3d.so.4.5.4d
+     7.12%  libc.so.6
+     1.78%  libfastrtps.so.2.6.10
+     0.82%  libdrobotics_vio_lib_component.so
 ```
 
 Then show the VIO functions, including the time spent in the functions they call:
@@ -162,19 +168,19 @@ perf report -i ~/vio_perf.data --children --sort dso,sym -g none --stdio | \
 ```
 
 ```output
-    53.21%     0.01%  libdrobotics_vio_lib.so                       [.] ov_msckf::VioManager::track_image_and_update
-    43.20%     0.00%  libdrobotics_vio_lib.so                       [.] std::_Function_handler<void (cv::Range const&), ov_core::T
-    41.10%     0.01%  libdrobotics_vio_lib.so                       [.] ov_core::TrackKLT::feed_new_camera
-    19.28%     0.03%  libdrobotics_vio_lib.so                       [.] ov_core::TrackKLT::feed_stereo
-    16.11%     0.10%  libdrobotics_vio_lib.so                       [.] ov_core::TrackKLT::perform_detection_stereo
-     9.30%     0.10%  libdrobotics_vio_lib.so                       [.] ov_msckf::VioManager::do_feature_propagate_update
-     4.20%     0.04%  libdrobotics_vio_lib.so                       [.] ov_msckf::UpdaterMSCKF::update
-     3.02%     0.20%  libdrobotics_vio_lib.so                       [.] ov_msckf::StateHelper::EKFUpdate
+    53.33%     0.00%  libdrobotics_vio_lib.so                                    [.] ov_msckf::VioManager::track_image_and_update
+    44.15%     0.00%  libdrobotics_vio_lib.so                                    [.] std::_Function_handler<void (cv::Range const&
+    41.97%     0.01%  libdrobotics_vio_lib.so                                    [.] ov_core::TrackKLT::feed_new_camera
+    19.53%     0.01%  libdrobotics_vio_lib.so                                    [.] ov_core::TrackKLT::feed_stereo
+    16.36%     0.06%  libdrobotics_vio_lib.so                                    [.] ov_core::TrackKLT::perform_detection_stereo
+     8.55%     0.11%  libdrobotics_vio_lib.so                                    [.] ov_msckf::VioManager::do_feature_propagate_up
+     4.02%     0.04%  libdrobotics_vio_lib.so                                    [.] ov_msckf::UpdaterMSCKF::update
+     2.61%     0.16%  libdrobotics_vio_lib.so                                    [.] ov_msckf::StateHelper::EKFUpdate
 ```
 
 The first column includes the time in called functions, and the second column is the time in the function itself. The second line is the parallel stereo tracking work that `feed_stereo` runs with OpenCV.
 
-Sort by both library and symbol, as here. With `--sort sym` alone, `perf report` can list the same function more than once, split across entries. In four 30-second profiles, the shares by library stayed within about one percentage point of these values.
+Sort by both library and symbol, as here. With `--sort sym` alone, `perf report` can list the same function more than once, split across entries. The examples above are from one 30-second profile with Fast DDS on the setup from page 2.
 
 ## Interpret what you measured
 
@@ -187,7 +193,7 @@ The profile shows that the front end dominates. About three quarters of the cycl
 
 The measurements also tell you what doesn't change the result here:
 
-- The CPU governor made no difference in this workload, because the cores already ran at their maximum frequency with both governors. With other workloads the governor can matter, so keep it fixed when you measure.
+- In the earlier tests with Cyclone DDS, the cores ran at their maximum frequency with both governors. With other workloads the governor can matter, so keep it fixed when you measure.
 - The BPU doesn't take part in VIO, so it can't speed up this node without changes to the software.
 
 To process every frame in real time, the node needs less work per frame or fewer frames, for example fewer features, a lower input frame rate, or smaller images. Those changes affect accuracy. Keep this measurement as the baseline: on the next page, you change one parameter at a time and record the processing speed, the dropped frames, and the trajectory error for each change.
