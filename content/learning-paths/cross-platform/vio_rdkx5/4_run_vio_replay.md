@@ -67,18 +67,32 @@ ros2 launch drobotics_vio subscribe.launch.py \
 
 With `auto_gen_config:=False`, VIMS uses the calibration you prepared. The other overrides match the recorded image resolution and let the node run without a robot base transform. `use_sim_time:=True` is required for the recorded IMU timestamps.
 
-The node processes the 141-second sequence in about four minutes. At the end, check the replay summary for these counts.
+The node processes the 141-second sequence in about four minutes. Expect some inactivity within that time. At the end, check the replay summary for these counts.
 
 ```output
 [drobotics_vio_node-1]   imu messages    : 28122
 [drobotics_vio_node-1]   image messages  : 2821
 [drobotics_vio_node-1]   skipped         : 0
 ```
+Close that terminal after it ends.
 
-Stop the recorder with **Ctrl+C**, then check that the output bag contains `/drobotics_vio/poseimu`.
+Next, stop the recorder with **Ctrl+C**, then check that the output bag contains `/drobotics_vio/poseimu`.
 
 ```bash
 ros2 bag info ~/lp2-vio/offline
+```
+
+Expected output:
+
+```output
+Files:             offline_0.db3
+Bag size:          1.2 MiB
+Storage id:        sqlite3
+Duration:          248.797243354s
+Start:             Dec 10 2026 23:35:21.992832491 (1796916921.992832491)
+End:               Dec 10 2026 23:39:30.790075845 (1796917170.790075845)
+Messages:          2799
+Topic information: Topic: /drobotics_vio/poseimu | Type: geometry_msgs/msg/PoseWithCovarianceStamped | Count: 2799 | Serialization Format: cdr
 ```
 
 ## Compare the trajectory with the ground truth
@@ -93,16 +107,19 @@ Download the comparison script and run it with the Python environment from the p
 
 {{< tabpane code=true >}}
   {{< tab header="Linux or macOS" language="bash">}}
-release_url="https://github.com/arm-education/visual-inertial-odometry-on-rdk-x5/releases/download/v1.0.0"
+release_url="https://github.com/arm-education/visual-inertial-odometry-on-rdk-x5/releases/download/v1.0.1"
 curl -fL "$release_url/eval_vio_vs_mocap.py" -o "$HOME/tumvi/eval_vio_vs_mocap.py"
 "$HOME/tumvi/venv/bin/python" "$HOME/tumvi/eval_vio_vs_mocap.py" \
-  "$HOME/tumvi/vio-offline" "$HOME/tumvi/dataset-room1_512_16/mav0"
+  "$HOME/tumvi/vio-offline" "$HOME/tumvi/dataset-room1_512_16/mav0" \
+  --plot "$HOME/tumvi/vio-offline-trajectory.png"
   {{< /tab >}}
   {{< tab header="Windows PowerShell" language="powershell">}}
-$releaseUrl = "https://github.com/arm-education/visual-inertial-odometry-on-rdk-x5/releases/download/v1.0.0"
+$releaseUrl = "https://github.com/arm-education/visual-inertial-odometry-on-rdk-x5/releases/download/v1.0.1"
 $workDir = "$HOME\tumvi"
 curl.exe -fL "$releaseUrl/eval_vio_vs_mocap.py" -o "$workDir\eval_vio_vs_mocap.py"
-& "$workDir\venv\Scripts\python.exe" "$workDir\eval_vio_vs_mocap.py" "$workDir\vio-offline" "$workDir\dataset-room1_512_16\mav0"
+& "$workDir\venv\Scripts\python.exe" "$workDir\eval_vio_vs_mocap.py" `
+  "$workDir\vio-offline" "$workDir\dataset-room1_512_16\mav0" `
+  --plot "$workDir\vio-offline-trajectory.png"
   {{< /tab >}}
 {{< /tabpane >}}
 
@@ -112,7 +129,22 @@ The expected output is similar to the following.
 poses: 2799, matched to ground truth: 2742
 ATE: rmse=0.274 m  median=0.181 m  max=0.586 m
 path length: estimate=144.3 m  ground truth=146.4 m
+Plot saved to <path-to-tumvi>/vio-offline-trajectory.png
 ```
+
+Open the comparison plot on your workstation.
+
+{{< tabpane code=true >}}
+  {{< tab header="Linux" language="bash">}}
+xdg-open "$HOME/tumvi/vio-offline-trajectory.png"
+  {{< /tab >}}
+  {{< tab header="macOS" language="bash">}}
+open "$HOME/tumvi/vio-offline-trajectory.png"
+  {{< /tab >}}
+  {{< tab header="Windows PowerShell" language="powershell">}}
+Invoke-Item "$HOME\tumvi\vio-offline-trajectory.png"
+  {{< /tab >}}
+{{< /tabpane >}}
 
 The plot shows the aligned paths and the position error over time.
 

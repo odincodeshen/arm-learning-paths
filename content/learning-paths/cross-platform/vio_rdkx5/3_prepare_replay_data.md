@@ -10,9 +10,13 @@ layout: "learningpathall"
 
 This Learning Path uses the `room1` sequence from the [TUM Visual-Inertial Dataset](https://cvg.cit.tum.de/data/datasets/visual-inertial-dataset). This sequence contains about 141 seconds of stereo images at 20 frames per second and IMU samples at 200 Hz. It also includes the motion-capture poses, which give you a reference trajectory for the accuracy check.
 
-![Two grayscale stereo pairs show a checkerboard wall in the first row and a workbench in the second. Each row shows the left camera view on the left and the right camera view on the right.#center](images/tumvi-room1-stereo-samples.png "Two moments from the room1 recording, with a left and right camera view side by side in each row.")
+![Two grayscale stereo pairs show a checkerboard wall in the first row and a workbench in the second. Each row shows the left camera view on the left and the right camera view on the right.#center](images/tumvi-room1-stereo-samples.png "Two moments from the room1 stereo recording, with a left and right camera view side by side in each row.")
 
-The stereo images and IMU readings are packaged in a [ROS 2 bag](https://github.com/ros2/rosbag2), a recording of messages that ROS 2 can play back. The bag preserves the original timestamps and stacks each pair of 512 × 512 grayscale images into one image with the left view above the right. The dataset is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The stereo images and IMU readings used in this Learning Path have been conveniently pre-packaged into a [ROS 2 bag](https://github.com/ros2/rosbag2/blob/rolling/README.md), a recording of messages that ROS 2 can play back. The bag preserves the original timestamps and stacks each pair of 512 × 512 grayscale images into one image, with the left view above the right.
+
+{{% notice Note %}}
+If you want to learn how to prepare your own replay data, the following guide is a good startpoint: [Write to a ROS 2 bag from Python](https://repo.test.ros2.org/en/humble/Tutorials/Advanced/Recording-A-Bag-From-Your-Own-Node-Py.html#record-synthetic-data-from-an-executable).
+{{% /notice %}}
 
 ## Download and check the bag
 
@@ -98,16 +102,16 @@ curl.exe -fL "$releaseUrl/tumvi-room1-ground-truth.csv" -o "$mocapDir\data.csv"
   {{< /tab >}}
 {{< /tabpane >}}
 
-Then, create a Python virtual environment. The trajectory comparison script on the next page uses `rosbags` 0.9.23 and NumPy.
+Then, create a Python virtual environment. The trajectory comparison script on the next page uses `rosbags` 0.9.23, NumPy, and Matplotlib.
 
 {{< tabpane code=true >}}
   {{< tab header="Linux or macOS" language="bash">}}
 python3 -m venv "$HOME/tumvi/venv"
-"$HOME/tumvi/venv/bin/python" -m pip install "rosbags==0.9.23" numpy
+"$HOME/tumvi/venv/bin/python" -m pip install "rosbags==0.9.23" numpy matplotlib
   {{< /tab >}}
   {{< tab header="Windows PowerShell" language="powershell">}}
 python -m venv "$HOME\tumvi\venv"
-& "$HOME\tumvi\venv\Scripts\python.exe" -m pip install "rosbags==0.9.23" numpy
+& "$HOME\tumvi\venv\Scripts\python.exe" -m pip install "rosbags==0.9.23" numpy matplotlib
   {{< /tab >}}
 {{< /tabpane >}}
 
