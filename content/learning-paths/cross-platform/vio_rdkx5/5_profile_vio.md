@@ -22,7 +22,14 @@ echo performance | sudo tee /sys/devices/system/cpu/cpufreq/policy0/scaling_gove
 
 On the **RDK X5**, press `Ctrl+C` in each terminal still running the VIO node, `ros2 bag play`, or `foxglove_bridge`. If you already cleaned up at the end of page 4 and playback finished, you can skip this step.
 
-Save the script below to start a fresh replay. It waits 20 seconds after playback starts, then samples CPU and memory use for 100 seconds. It records poses in `vio_out` and writes the node's log to `vio.log` in the run directory.
+- CPU and RSS with `pidstat`, once per second
+- Proportional set size (PSS) from `/proc/<pid>/smaps_rollup`, once per second
+- The BPU load with `hrut_somstatus`, every few seconds
+- The VIO output, with `ros2 bag record`
+
+It also summarizes the processing times that the node logs for a sample of the frames.
+
+On the **RDK X5**, save the script:
 
 ```bash
 cat > ~/vio_measure.sh <<'EOF'
@@ -61,9 +68,7 @@ EOF
 ```
 Make the script executable:
 
-```bash
-chmod +x ~/vio_measure.sh
-```
+The `pidstat` columns used are `%CPU` (field 9) and `RSS` in KB (field 14). 100% CPU is one full core, so the RDK X5 has 800% in total. The frame time is the `total` value of the `[TIME]` lines that the node logs about twice per second, each for its latest frame, without the first 20 lines. It is a sample of the frames, not every frame, and its mean is higher than the average over all frames, as the results below show.
 
 The command below runs the script three times. Allow about 10 minutes for the run to be complete.
 
@@ -82,46 +87,46 @@ frame time: mean=133.8 ms p50=143.6 ms p95=183.0 ms
 ...
 ```
 
-A CPU reading of 100% means one full core. Resident set size (RSS) counts the process's memory in RAM, including shared pages. Proportional set size (PSS) divides the cost of those pages among the processes that use them. Frame times come from sampled `[TIME]` log entries.
+`hrut_somstatus` also tries to read some files that only `root` can read, so the script discards its error messages.
+
+To get the pose output rate of the whole replay, count the recorded poses on your workstation, or run `ros2 bag info ~/vio_runs/r1/vio_out` on the RDK X5 and divide the pose count by the duration.
+
+Each `[TIME]` line also reports the running average over all frames so far, `avg(excl zupt)`, and the number of frames, `img count`. To get the average over all frames after the first 20 lines, run this on the **RDK X5**:
+
+```bash
+grep '\[TIME\]' ~/vio_runs/r1/vio.log | tail -n +20 | \
+  sed -E 's/.*avg\(excl zupt\): ([0-9.]+)ms.*img count: ([0-9]+),.*/\1 \2/' | \
+  awk 'NR==1{a=$1;n=$2} END{printf "frames=%d mean=%.1f ms\n", $2-n, ($1*$2-a*n)/($2-n)}'
+```
+
+The output is similar to:
+
+```output
+frames=1112 mean=114.8 ms
+```
 
 ## Results
 
-The script reported the `performance` governor and 1.5 GHz at the end of each run.
+The table shows three real-time runs with the CPU fixed at 1.5 GHz. CPU and memory are from the 100-second window after the 20-second warm-up. Frame time and pose rate cover the whole replay:
 
-| Run | VIO CPU | Memory (RSS) | Mean frame time |
-| --- | --- | --- | --- |
-| 1 | 185.7% | 87.7 MiB | 136.1 ms |
-| 2 | 185.5% | 88.2 MiB | 133.3 ms |
-| 3 | 185.8% | 87.2 MiB | 136.0 ms |
-
-On the **RDK X5**, check the input bag to see how often a stereo pair arrives during playback.
-
-```bash
-source "$HOME/vims-replay/setup.bash"
-ros2 bag info "$HOME/lp2-tumvi/room1_512_vertical"
-```
-
-Look for `Duration` and the message count for the stereo image topic, `/sub_image_combine_raw`.
-
-```output
-Files:             room1_512_vertical.db3
-Bag size:          1.4 GiB
-Storage id:        sqlite3
-Duration:          141.050428000s
-Start:             Mar  9 2018 01:31:48.181901469 (1520530308.181901469)
-End:               Mar  9 2018 01:34:09.232329469 (1520530449.232329469)
-Messages:          30943
-Topic information: Topic: /sub_image_combine_raw | Type: sensor_msgs/msg/Image | Count: 2821 | Serialization Format: cdr
-                   Topic: /drobotics_imu/bmi08x_imu | Type: sensor_msgs/msg/Imu | Count: 28122 | Serialization Format: cdr
-```
-
-Each message on `/sub_image_combine_raw` contains one stereo pair. Divide its count of 2,821 by the bag duration of about 141 seconds to get about 20 pairs per second, or one every 50 ms at normal playback speed.
+| Run | VIO CPU | VIO RSS | VIO PSS | Sampled frame time (mean / p50 / p95) | Pose rate, whole replay |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 188.7% | 85.0 MB | 72.2 MB | 133.8 / 143.6 / 183.0 ms | 9.25 Hz |
+| 2 | 188.4% | 85.3 MB | 72.8 MB | 135.1 / 144.6 / 180.5 ms | 9.26 Hz |
+| 3 | 188.8% | 84.9 MB | 72.3 MB | 137.5 / 146.8 / 183.9 ms | 9.11 Hz |
 
 The VIO log, however, shows that the node takes about 135 ms per processed frame. With a new stereo pair arriving every 50 ms, it is evident that the node falls behind and drops images from its queue.
 
-## Find the bottleneck with perf
+In an earlier set of six runs with the same configuration, which alternated the `performance` and default `schedutil` governors, both governors gave the same results: 189.7 to 190.3% CPU and 9.09 to 9.27 Hz. With both governors, the frequency read 1.5 GHz at the end of each run. It wasn't sampled during the runs.
 
-On the **RDK X5**, start the VIO node with the launch command under **Replay the bag in real time** on page 4. Then follow **Play the bag**, with the Foxglove bridge stopped.
+The same six runs show two things that the table hides:
+
+- **The average over all frames is about 115 ms** (113 to 116 ms), lower than the sampled mean of 130 to 138 ms in those runs. Frames that take longer are probably more likely to be the one that the node logs, but this Learning Path doesn't verify the cause. At about 8.4 frames per second, 115 ms adds up to about one second of processing per second, which fits a node that handles one frame at a time and is always busy.
+- **The pose rate isn't constant.** It's about 17 Hz in the first 12 seconds, and 8.3 to 8.4 Hz between 20 and 120 seconds. The whole-replay rate of about 9 Hz is the average of both.
+
+The frame time is processing time. It doesn't include the time that a frame waits in the queue, so it isn't the end-to-end latency.
+
+For comparison, in offline bag mode the node processed all 2,821 frames in about 254 seconds, about 11 frames per second. In three runs, measured over a 30-second window, it used 147.2 to 147.4% CPU and 81 to 83 MB RSS.
 
 Find `process started with pid [N]` for `drobotics_vio_node` in the launch terminal. In another **RDK X5** terminal, run the following command and enter the number inside the brackets.
 
@@ -178,7 +183,27 @@ Look for the `TrackKLT` entries and the estimator update in the output.
 
 The `TrackKLT` front end finds and tracks features in the stereo images. Its `feed_new_camera` entry accounts for about 42% of the sampled cycles including calls. The estimator uses those features and the IMU readings to update the pose, and its `do_feature_propagate_update` entry accounts for about 9%. The reports point to feature tracking as the bottleneck in this replay.
 
-Stop the VIO node and bag playback with **Ctrl+C** in their terminals.
+The VIMS VIO node is based on OpenVINS, an open-source filter-based VIO. Its work for each frame has two parts:
+
+- **The front end** finds features in the left and right images and tracks them from frame to frame with the Kanade-Lucas-Tomasi (KLT) method. This is the `TrackKLT` code, and most of its work happens in OpenCV image functions such as optical flow, corner refinement (`cornerSubPix`), and feature detection.
+- **The back end** propagates the state with the IMU measurements and updates it with the tracked features in a multi-state constraint Kalman filter (MSCKF). This is the `do_feature_propagate_update` and `UpdaterMSCKF` code, mostly matrix operations with Eigen.
+
+The profile shows that the front end dominates. About three quarters of the cycles are in OpenCV, and the filter update takes about a tenth (8.6 to 10.4% in four profiles). The node uses about 1.9 cores, and with this load it needs about 115 milliseconds for a frame on average, while frames arrive every 50 milliseconds.
+
+The measurements also tell you what doesn't change the result here:
+
+- The CPU governor made no measurable difference in this workload. The frequency read 1.5 GHz at the end of each run with both governors, which suggests that the cores ran at their maximum, but it wasn't sampled during the runs. With other workloads the governor can matter, so keep it fixed when you measure.
+- The BPU doesn't take part in VIO, so it can't speed up this node without changes to the software.
+
+To process every frame in real time, the node needs less work per frame or fewer frames, for example fewer features, a lower input frame rate, or smaller images. Those changes affect accuracy. Keep this measurement as the baseline: on the next page, you change one parameter at a time and record the processing speed, the dropped frames, and the trajectory error for each change.
+
+## Limits of this profile
+
+- The system OpenCV libraries don't include symbols, so `perf report` shows some OpenCV functions only as addresses. The library-level shares are still correct.
+- `perf` here records user-space cycles (`cycles:u`) only. Time in the kernel, for example in the camera driver, and work on hardware accelerators such as the BPU aren't included.
+- The call graphs use frame pointers, and some libraries don't keep them. The `--children` percentages are lower bounds.
+- Arm Performix Code Hotspots isn't available on this RDK X5 image, because the kernel doesn't include the tracing file system that it needs. This is the same limit as on the RDK OS image without VIMS.
+- All numbers are for the TUM-VI `room1` sequence at 512x512 pixels and 20 frames per second. With a different camera, resolution, or frame rate, the cost per frame and the share of the front end change. Don't compare them with resource figures in the VIMS documentation, which were measured under other conditions.
 
 ## Restore the CPU governor
 

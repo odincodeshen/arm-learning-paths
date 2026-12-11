@@ -6,9 +6,7 @@ weight: 4
 layout: "learningpathall"
 ---
 
-## About the replay data
-
-This Learning Path uses the `room1` sequence from the [TUM Visual-Inertial Dataset](https://cvg.cit.tum.de/data/datasets/visual-inertial-dataset). This sequence contains about 141 seconds of stereo images at 20 frames per second and IMU samples at 200 Hz. It also includes the motion-capture poses, which give you a reference trajectory for the accuracy check.
+## Overview
 
 ![Two grayscale stereo pairs show a checkerboard wall in the first row and a workbench in the second. Each row shows the left camera view on the left and the right camera view on the right.#center](images/tumvi-room1-stereo-samples.png "Two moments from the room1 stereo recording, with a left and right camera view side by side in each row.")
 

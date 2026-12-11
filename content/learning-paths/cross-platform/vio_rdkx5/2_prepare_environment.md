@@ -6,9 +6,7 @@ weight: 3
 layout: "learningpathall"
 ---
 
-## Before you begin
-
-This Learning Path uses RDK OS 3.5.0, TogetheROS.Bot 2.5.2, and VIMS 0.0.6.
+## Overview
 
 If you need to set up the board first, download the [RDK OS 3.5.0 Desktop image](https://archive.d-robotics.cc/downloads/os_images/rdk_x5/rdk_os_3.5.0-2026-4-9/rdk-x5-ubuntu22-preinstalled-desktop-3.5.0-arm64.img.xz) and follow the [RDK X5 Quick Start](https://developer.d-robotics.cc/rdk_x_doc/en/Quick_start/) to flash the image and connect over SSH.
 
