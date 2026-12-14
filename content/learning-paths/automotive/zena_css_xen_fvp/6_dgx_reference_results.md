@@ -3,7 +3,6 @@ title: Compare your results with the DGX reference run
 weight: 7
 layout: learningpathall
 draft: true
-hide_from_navpane: true
 ---
 
 ## AArch64 application on DGX

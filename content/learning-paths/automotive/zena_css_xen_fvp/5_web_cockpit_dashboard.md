@@ -3,7 +3,6 @@ title: Optional exercise - visualize guest reboot recovery
 weight: 6
 layout: learningpathall
 draft: true
-hide_from_navpane: true
 ---
 
 ## Run the dashboard on the build host

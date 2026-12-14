@@ -3,7 +3,6 @@ title: Advanced exercise - rebuild the one-command cockpit demo
 weight: 8
 layout: learningpathall
 draft: true
-hide_from_navpane: true
 ---
 
 ## Recreate the demo from the six Python listings
