@@ -1,5 +1,5 @@
 ---
-title: Build a pick-and-place robot simulation with Unity on Windows on Arm
+title: Robot Pick-and-Place Simulation with Unity on RTX Spark (Windows on Arm)
 description: Run a supplied Unity robot workcell, build a native ARM64 Windows application, and inspect its simulation verification report.
 draft: true
 cascade:
