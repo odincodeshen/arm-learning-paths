@@ -1,16 +1,15 @@
 ---
 title: Pretrained Crawler Policy Inference with Unity on RTX Spark (Windows on Arm)
-description: Guide a four-legged Crawler through five targets in Unity, build a native ARM64 Player, and verify CPU inference and walking on Windows on Arm.
+description: Guide a four-legged Crawler through five targets in Unity, build a native Arm64 Player, and verify CPU inference and walking on Windows on Arm.
 draft: true
 cascade:
     draft: true
-# VERIFY: Untimed estimate with Unity installed.
 minutes_to_complete: 45
 who_is_this_for: Windows developers who want to use a game engine to simulate a robot controlled by a pretrained reinforcement learning policy.
 learning_objectives:
     - Run the supplied Unity Crawler project on Windows on Arm
     - Explain how the policy turns observations into joint commands as the Crawler changes direction
-    - Build a native ARM64 Windows Player
+    - Build a native Arm64 Windows Player
     - Verify CPU inference and walking in a fresh report and distinguish these checks from reaching a goal
 prerequisites:
     - A Windows on Arm device that meets the graphics requirements for Unity
@@ -25,7 +24,6 @@ shared_path: true
 shared_between:
     - laptops-and-desktops
     - automotive
-# VERIFY: Review proposed classification in the author workspace before publication.
 skilllevels: ""
 subjects: ""
 armips:

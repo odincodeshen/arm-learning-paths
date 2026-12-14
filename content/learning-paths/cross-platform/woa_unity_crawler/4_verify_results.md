@@ -1,5 +1,5 @@
 ---
-title: Verify ARM64 execution, CPU inference, and walking
+title: Verify Arm64 execution, CPU inference, and walking
 description: Run the supplied PowerShell verifier and use a fresh JSON report to distinguish stable walking from reaching a target.
 weight: 5
 draft: true
@@ -8,16 +8,15 @@ layout: learningpathall
 
 ## Collect evidence for one run
 
-The five-target course asks whether the Crawler can reach each cube. The walking check asks whether a native ARM64 Player can use CPU inference to keep the Crawler moving and upright. It starts a **separate, single-target episode** and measures up to 20 simulated seconds. It can finish early on contact or failure.
+The five-target course asks whether the Crawler can reach each cube. The walking check asks whether a native Arm64 Player can use CPU inference to keep the Crawler moving and upright. It starts a **separate, single-target episode** and measures up to 20 simulated seconds. It can finish early on contact or failure.
 
-<!-- VERIFY: Execute this exact command in PowerShell at the root of a freshly extracted a5ca2c9 project after the manual ARM64 build. Keep the Evidence path and the console result. -->
 **Command replay pending.** The author used this check with a custom results directory. To run it with the default output location, open [PowerShell](https://learn.microsoft.com/en-us/powershell/) in the project root on the Windows on Arm device, where you can see both `Scripts` and `Build-Crawler-ARM64`.
 
 ```powershell
 .\Scripts\Verify-Crawler.ps1 -Mode walking -Capture
 ```
 
-**Expected result pending replay.** Look for the line beginning with `Evidence` and wait for the command to finish. The [verification script](https://github.com/odincodeshen/unity_woa_crawler_inference/blob/a5ca2c9b94e0a9557b8e51b3ead2a14dbd2ad893/Scripts/Verify-Crawler.ps1) starts a background Player, so you can follow the run in PowerShell. It checks the ARM64 executable header before launch and checks the exit code, run identifier, report time, and completion marker afterward.
+**Expected result pending replay.** Look for the line beginning with `Evidence` and wait for the command to finish. The [verification script](https://github.com/odincodeshen/unity_woa_crawler_inference/blob/a5ca2c9b94e0a9557b8e51b3ead2a14dbd2ad893/Scripts/Verify-Crawler.ps1) starts a background Player, so you can follow the run in PowerShell. It checks the Arm64 executable header before launch and checks the exit code, run identifier, report time, and completion marker afterward.
 
 Open the exact directory printed by the script. By default it creates a new subdirectory under `TestResults\Crawler` for each invocation. Open `crawler-report.json` in a text editor. Keep `player.log` and `trace.csv` for diagnosis. The optional `-Capture` switch also saves a scene image as `scene.png`.
 
@@ -48,7 +47,7 @@ Read the report in this order.
 | Did the Player run natively? | `processArchitecture` is `Arm64`. The file name alone cannot tell you this. |
 | Did the policy produce actions on the CPU? | `actualBackend` is `CPU`, `inferenceObserved` is `true`, and `metrics[0].actionChanges` records changing commands. |
 | Did the Crawler walk? | `result` is `PASS`, `agents` and `walkingAgents` are both 1, and `unexpectedResets` and `failuresDuringCheck` are both 0. |
-| Did it reach this goal? | `episodeOutcome` is `SUCCESS` when the robot touches the cube. A full measurement can end with `MEASURED` and still pass the walking check. |
+| Did it reach this goal? | `episodeOutcome` is `SUCCESS` when the robot touches the cube. A run that reaches the measurement time limit can end with `MEASURED` and still pass the walking check. |
 
 ## Understand what counts as walking
 
@@ -60,4 +59,4 @@ See the [validation guide](https://github.com/odincodeshen/unity_woa_crawler_inf
 
 ## What you have learned
 
-You can use a fresh report to check native ARM64 execution, CPU inference, and physical walking on your Windows on Arm device. Reaching a target is a separate outcome. These checks establish what this sample did in one run and make no comparison of device performance.
+You can use a fresh report to check native Arm64 execution, CPU inference, and physical walking on your Windows on Arm device. Reaching a target is a separate outcome. These checks establish what this sample did in one run and make no comparison of device performance.

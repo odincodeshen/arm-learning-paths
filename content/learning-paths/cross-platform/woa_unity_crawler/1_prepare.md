@@ -10,11 +10,11 @@ layout: learningpathall
 
 Watch what happens when the robot touches the first green cube. The target moves to the right, and the robot has to turn while staying upright. How does it choose which legs to move?
 
-![The Crawler touches a green cube, turns toward its next location, and reaches all five targets. The overhead view tracks the blue path through each change of direction.#center](images/crawler-demo.gif "One continuous ARM64 run with 15 units between targets, shown at 1.6× speed")
+![The Crawler touches a green cube, turns toward its next location, and reaches all five targets. The overhead view tracks the blue path through each change of direction.#center](images/crawler-demo.gif "One continuous Arm64 run with 15 units between targets, shown at 1.6× speed")
 
 In this Learning Path, you'll run a four-legged robot in [Unity](https://unity.com/) on [Windows on Arm](https://learn.microsoft.com/en-us/windows/arm/overview). Unity simulates the joints, gravity, and contact with the floor. A **policy** maps the robot's observations to commands for its joints.
 
-The project includes a policy trained with reinforcement learning from the [Unity ML-Agents Toolkit](https://github.com/Unity-Technologies/ml-agents). You'll use the existing weights to make decisions on the CPU. This is called **inference**. You can start here without another Learning Path, a training environment, or a physical robot.
+The project includes a policy trained with reinforcement learning from the [Unity ML-Agents Toolkit](https://github.com/Unity-Technologies/ml-agents). The pretrained policy uses its existing weights to select joint actions on the CPU. This is called **inference**. You can start here without another Learning Path, a training environment, or a physical robot.
 
 The recording combines two cameras and a progress counter for this demonstration. In the application, you switch between the two views. Later, you'll build a standalone application and use a fresh report to check which processor architecture and inference backend it used.
 
@@ -24,7 +24,6 @@ Use the **Unity 6000.6.11f1 ARM64 Editor** with **Windows ARM64 Mono Player supp
 
 ## Download the project and open the scene
 
-<!-- VERIFY: Replay the browser ZIP download, File Explorer extraction, Hub import and scene selection on a clean Windows on Arm installation. -->
 **Draft check pending.** The project revision is pinned. The steps below still need a complete walkthrough from the ZIP.
 
 1. Download the [Crawler source ZIP at revision a5ca2c9](https://github.com/odincodeshen/unity_woa_crawler_inference/archive/a5ca2c9b94e0a9557b8e51b3ead2a14dbd2ad893.zip) on your Windows on Arm device.

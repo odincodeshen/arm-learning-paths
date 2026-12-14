@@ -10,7 +10,6 @@ layout: learningpathall
 
 An **episode** is one attempt. The Crawler starts with a random target when you enter Play Mode. Starting a course replaces that attempt. The Crawler then has to reach all five targets in a single episode.
 
-<!-- VERIFY: Reproduce this manual Editor sequence at 15 units and 0 degrees. Record the panel, first turn, view switch and terminal result. The demonstration used an automated start. -->
 **Manual walkthrough pending.** In the Unity Editor on your Windows on Arm device, try the same course as the recording.
 
 1. Press **Play** and select the **Game** tab.
@@ -35,19 +34,18 @@ The project sets the next target. The policy decides how to move the joints. Loo
 
 Why are there 12 rotation commands for eight joints? Each upper leg uses two rotation values and each lower leg uses one. Across four legs, that gives four sets of three. You can follow the mapping in [CrawlerAgent.cs](https://github.com/odincodeshen/unity_woa_crawler_inference/blob/a5ca2c9b94e0a9557b8e51b3ead2a14dbd2ad893/Assets/ML-Agents/Examples/Crawler/Scripts/CrawlerAgent.cs) in `CollectObservations` and `OnActionReceived`.
 
-A different action after the turn shows a response to new inputs. The policy weights stay fixed throughout the run.
+Changes in the displayed joint commands after the target moves show how the policy responds to new observations. The policy weights stay fixed throughout the run.
 
 ## Read the outcome
 
 The **Reached** counter tracks contacts. **SUCCESS** at **5 / 5** completes the course. A body or upper-leg contact with the floor ends the episode with **FAILED**. Each target allows 30 simulated seconds before **TIMEOUT**. The application freezes at the result so you can inspect it.
 
-<!-- VERIFY: Confirm manual Repeat route and Edit route behavior, including the change from 15 to 25 units. -->
 **Optional exercise pending verification.** After the episode ends, press **N** to repeat it. Then use **Edit route** to change the distance to **25**, keep the bearing at **0°**, and select **Start 5 targets**. Press **M** if you need the overhead view. At which corner does the blue path stray farthest from the green line?
 
 ![In an overhead view the blue body trail loops beyond the top corner of the dashed green path. The largest turn is easier to spot from above than from behind the robot.#center](images/five-target-route.png "A separate automated five-target run with 25 units per leg")
 
-The [recorded route report](https://github.com/odincodeshen/unity_woa_crawler_inference/blob/a5ca2c9b94e0a9557b8e51b3ead2a14dbd2ad893/docs/evidence/routes.json) shows five contacts and the same ML-Agents episode count at the start and finish of that challenge. The initial orientation can vary, so use your own trail to answer the question.
+The [recorded route report](https://github.com/odincodeshen/unity_woa_crawler_inference/blob/a5ca2c9b94e0a9557b8e51b3ead2a14dbd2ad893/docs/evidence/routes.json) shows five contacts and an unchanged ML-Agents episode count throughout the challenge. The initial orientation can vary, so use your own trail to answer the question.
 
 ## What you have learned
 
-You can explain why the robot steers after a target change and why a curved path can still reach every goal. Next, build the scene for native ARM64 Windows execution.
+You can explain why the robot steers after a target change and why a curved path can still reach every goal. Next, build the scene for native Arm64 Windows execution.

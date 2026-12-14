@@ -1,6 +1,6 @@
 ---
-title: Build and run a native ARM64 Crawler Player
-description: Build the supplied Crawler scene for ARM64 Windows and identify the process architecture and inference backend in the standalone application.
+title: Build and run a native Arm64 Crawler Player
+description: Build the supplied Crawler scene for Windows on Arm and identify the process architecture and inference backend in the standalone application.
 weight: 4
 draft: true
 layout: learningpathall
@@ -12,7 +12,6 @@ Unity calls a standalone application a **Player**. Play Mode runs inside the Edi
 
 The Editor and Player have separate architecture settings. The supplied [CrawlerTools.cs](https://github.com/odincodeshen/unity_woa_crawler_inference/blob/a5ca2c9b94e0a9557b8e51b3ead2a14dbd2ad893/Assets/Editor/CrawlerTools.cs) selects `OSArchitecture.ARM64` and builds `CrawlerTutorial.unity` when you choose the project's ARM64 command. See the [Unity Windows build settings](https://docs.unity.com/en-us/engine/6000.6/manual/platform-specific/windows/standalone-binaries) for the available architecture options.
 
-<!-- VERIFY: Confirm the exact GUI command and output on the pinned source ZIP. Capture Tools > Crawler with Play Mode stopped. -->
 **Menu walkthrough pending.** An earlier automated build called the same build method. Check these steps in your Editor.
 
 1. Stop Play Mode.
@@ -24,7 +23,6 @@ The source ZIP contains the Unity project. The build creates the executable on y
 
 ## Check the running Player
 
-<!-- VERIFY: Launch the Player from File Explorer. Capture the policy panel with the architecture, worker backend and controls, then confirm Esc closes this Player. -->
 **Interactive check pending.** Double-click `CrawlerTutorial.exe`. In the **Pretrained policy** panel, look for three separate pieces of information.
 
 | Display | What to check |
@@ -35,7 +33,7 @@ The source ZIP contains the Unity project. The build creates the executable on y
 
 The project reads the worker in [CrawlerPolicyInfo.cs](https://github.com/odincodeshen/unity_woa_crawler_inference/blob/a5ca2c9b94e0a9557b8e51b3ead2a14dbd2ad893/Assets/CrawlerDemo/CrawlerPolicyInfo.cs). If it reports `Unknown`, the sample couldn't identify the worker. You still need evidence for CPU inference. The graphics device used to draw the scene answers a separate question.
 
-![The ARM64 Player renders a Crawler beside the green cube. A leg reaches the cube while the center of the body remains offset from the goal.#center](images/arm64-player.png "Scene capture from the automated walking check, with the interface excluded")
+![The Arm64 Player renders a Crawler beside the green cube. A leg reaches the cube while the center of the body remains offset from the goal.#center](images/arm64-player.png "Scene capture from the automated walking check, with the interface excluded")
 
 A visible robot lets you inspect movement. The next step checks the executable, the active policy, and the motion together. Press **Esc** to close the interactive Player before starting that check.
 
