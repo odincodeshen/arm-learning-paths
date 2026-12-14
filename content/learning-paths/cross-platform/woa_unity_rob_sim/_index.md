@@ -26,8 +26,8 @@ shared_between:
     - laptops-and-desktops
     - automotive
 # VERIFY: Taxonomy values require author approval; proposals are in REVIEW.md.
-skilllevels: []
-subjects: []
+skilllevels: ""
+subjects: ""
 armips: []
 tools_software_languages: []
 operatingsystems: []
