@@ -1,6 +1,6 @@
 ---
 title: Verify native execution and simulation results
-description: Inspect a fresh verification report to check native ARM64 execution and the cargo transfer outcome.
+description: Inspect a fresh verification report to check native Arm64 execution and the cargo transfer outcome.
 weight: 5
 draft: true
 layout: learningpathall
@@ -8,20 +8,18 @@ layout: learningpathall
 
 ## Collect a report from your own run
 
-**Validation status:** Both PowerShell blocks below were executed verbatim with PowerShell 7.7.0 around a fresh, graphics-enabled ARM64 Player self-test on 2026-12-14. The fresh report and native execution checks passed. The manual Player-button sequence remains awaiting a recorded walkthrough.
+**Validation status:** Both PowerShell blocks below were executed verbatim with PowerShell 7.7.0 around a fresh, graphics-enabled Arm64 Player self-test on 2026-12-14. The fresh report and native execution checks passed. The manual Player-button sequence remains awaiting a recorded walkthrough.
 
 The verifier writes a JSON report when a transfer completes. A file from an earlier run can remain on disk, so collect a new run with a known start time.
 
-<!-- VERIFY: Record the manual Player-button procedure. The exact PowerShell blocks and report freshness were verified around an automatic self-test; early-close GUI behavior remains unverified. -->
-
-On the WoA device, stop Editor Play Mode and close other copies of the Player so they cannot overwrite the same report. Keep the Player from your build open. In PowerShell, record the current UTC time before starting another transfer:
+On the Windows on Arm device, stop Editor Play Mode and close other copies of the Player so they cannot overwrite the same report. Keep the Player from your build open. In PowerShell, record the current UTC time before starting another transfer:
 
 ```powershell
 $RunStartedUtc = [DateTimeOffset]::UtcNow
 $RunStartedUtc.ToString('o')
 ```
 
-Leave this PowerShell session open. In the Player, select **Run verification** and wait for the terminal result. Return to the same PowerShell session and read the report:
+Leave this PowerShell session open. In the Player, select **Run verification** and wait for the final result. Return to the same PowerShell session and read the report:
 
 ```powershell
 $ReportPath = Join-Path $env:USERPROFILE 'AppData\LocalLow\DefaultCompany\UnitySmokeTest\verification-report.json'
@@ -32,7 +30,7 @@ The report path comes from the current project identity and Unity's [Application
 
 ## Check the architecture and physical result
 
-Require all of the following for a successful native ARM64 transfer:
+Require all of the following for a successful native Arm64 transfer:
 
 | Check | Required report value |
 |---|---|
@@ -70,7 +68,7 @@ The success logic is defined in [SimulationVerifier.cs](https://github.com/odinc
 
 Floor contact is latched after it is observed; it is not a continuous-contact guarantee. A 60-second timeout ends verification and can leave interactive movement running. If a run fails or is interrupted, retain its `reason` and timestamp rather than substituting a previous PASS report. Detailed thresholds and test limitations are in the [repository verification reference](https://github.com/odincodeshen/unity_woa_robot_workcell/blob/01cc626894ca7d1bc84cecd68ed203d11192ed9f/docs/VALIDATION.md).
 
-For a fresh report meeting the checks above, you have evidence that this Unity application ran natively on ARM64 Windows and completed its defined transfer checks on your device. This is a functional example with scripted carrying and a physical release. It does not establish robot-hardware accuracy, a performance advantage, or compatibility with every WoA device.
+For a fresh report meeting the checks above, you have evidence that this Unity application ran natively on Windows on Arm and completed its defined transfer checks on your device. This is a functional example with scripted carrying and a physical release. It does not establish robot-hardware accuracy, a performance advantage, or compatibility with every Windows on Arm device.
 
 Press **Esc** to close the Player when you finish, and save a copy of the report if you want to retain your result before the next run overwrites it.
 

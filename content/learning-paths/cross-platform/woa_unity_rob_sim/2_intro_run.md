@@ -10,9 +10,7 @@ layout: learningpathall
 
 **Draft — validation pending:** Replay the GUI procedure and capture its result before treating these steps as verified tutorial instructions.
 
-<!-- VERIFY: Run the downloaded revision in Editor Play Mode, leave the coordinates unchanged, observe every stage and record the final result. -->
-
-In the Unity Editor on your WoA device:
+In the Unity Editor on your Windows on Arm device:
 
 1. Press **Play** and select the **Game** tab if necessary.
 2. Identify the blue cargo, green destination, orange arm, and white gripper fingers.
@@ -30,7 +28,7 @@ X and Z are the horizontal floor axes. In the current layout, the green destinat
 
 **Expected observation, awaiting GUI validation:** The cargo finishes inside the green destination and the interface shows **Success: cargo placed in green zone**. The previous author self-test passed at these defaults; your run still needs its own result.
 
-![The Unity robot approaches the blue cargo, carries it to the green destination on the left, releases it and finishes with a success message. Follow the sequence to recognize the transfer stages.#center](images/robot-transfer-demo.gif "Reference ARM64 recording of the default transfer")
+![The Unity robot approaches the blue cargo, carries it to the green destination on the left, releases it and finishes with a success message. Follow the sequence to recognize the transfer stages.#center](images/robot-transfer-demo.gif "Reference Arm64 recording of the default transfer")
 
 This reference recording illustrates the default transfer. It comes from an earlier documentation build with automated start and frame capture; your own run still needs a fresh result report.
 
@@ -47,8 +45,6 @@ flowchart LR
     E --> F[Unity physics]
     F --> G[Verification report]
 ```
-
-<!-- VERIFY: Check Mermaid rendering and accessibility in the selected Hugo repository. -->
 
 The controller advances through eight stages:
 
@@ -73,12 +69,10 @@ This example uses visual arm positioning and scripted gripping. It does not mode
 
 The source provides separate X/Z sliders for **Green: destination** and **Blue: cargo start position**. Position controls are disabled during a transfer. **Reset** restores cargo to its configured starting position and preserves the coordinates; it does not restore the original slider defaults.
 
-<!-- VERIFY: Optional exercise. Select and record an exact changed position using the current slider UI, test reachability and run the transfer; do not promise PASS before collecting a fresh report. -->
-
 **Optional exercise — verification pending:** After completing the default run, move only the green destination's X slider a small distance toward the base. Keep its Z coordinate and the blue cargo position unchanged. Record the displayed X/Z values, run another transfer, and compare the arm pose and final result with the default run. Restore the default layout by stopping and restarting Play Mode before continuing.
 
 A coordinate within the slider range is not a guarantee of a valid transfer. The example does not perform collision-aware path planning or handle every reachability case.
 
 ## What you have learned
 
-You can distinguish the state machine that selects actions, the IK that positions the visual arm, and the physics that acts after release. You can now package the same scene as a standalone ARM64 Windows application.
+You can distinguish the state machine that selects actions, the IK that positions the visual arm, and the physics that acts after release. You can now package the same scene as a standalone Arm64 Windows application.

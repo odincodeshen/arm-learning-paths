@@ -1,16 +1,15 @@
 ---
 title: Robot Pick-and-Place Simulation with Unity on RTX Spark (Windows on Arm)
-description: Run a supplied Unity robot workcell, build a native ARM64 Windows application, and inspect its simulation verification report.
+description: Run a supplied Unity robot workcell, build a native Arm64 Windows application, and inspect its simulation verification report.
 draft: true
 cascade:
     draft: true
-# VERIFY: Estimate for the tutorial with Unity already installed; not timed.
 minutes_to_complete: 45
 who_is_this_for: Developers familiar with Windows who want to run and verify a simple robotics simulation with Unity on Windows on Arm.
 learning_objectives:
     - Open and run the supplied Unity robot workcell on Windows on Arm
     - Explain how waypoint control, inverse kinematics, and cargo physics produce the transfer
-    - Build and launch a native ARM64 Windows Player
+    - Build and launch a native Arm64 Windows Player
     - Inspect a fresh report to verify native execution and the transfer result
 prerequisites:
     - A Windows on Arm device with a graphics configuration suitable for Unity
@@ -25,7 +24,6 @@ shared_path: true
 shared_between:
     - laptops-and-desktops
     - automotive
-# VERIFY: Taxonomy values require author approval; proposals are in REVIEW.md.
 skilllevels: ""
 subjects: ""
 armips:
