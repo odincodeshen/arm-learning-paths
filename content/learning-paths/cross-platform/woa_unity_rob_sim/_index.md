@@ -28,9 +28,14 @@ shared_between:
 # VERIFY: Taxonomy values require author approval; proposals are in REVIEW.md.
 skilllevels: ""
 subjects: ""
-armips: []
-tools_software_languages: []
-operatingsystems: []
+armips:
+    - Cortex-X
+    - Cortex-A
+tools_software_languages:
+    - Unity
+    - PowerShell
+operatingsystems:
+    - Windows
 further_reading:
     - resource:
         title: Unity robot workcell source at the tutorial revision
