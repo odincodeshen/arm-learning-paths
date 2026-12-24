@@ -8,9 +8,9 @@ layout: learningpathall
 
 ## Build the supplied scene
 
-**Draft — validation pending:** A clean build from the exact tutorial source ZIP passed with the native Arm64 Editor on 2026-12-14, and its Player passed the default self-test. The exact GUI sequence below still needs a recorded walkthrough.
+**Draft — validation pending:** A build from the revised project passed with the native Unity 6000.7.1f1 LTS Arm64 Editor on 2026-12-24, and its Player passed the default self-test. A fresh project import was also tested in an isolated copy. The exact GUI sequence below still needs a recorded walkthrough.
 
-Unity calls the built application a **Player**. Its target architecture is a build setting, separate from the architecture of the Editor you used to open the project. Unity documents the available targets in its [Windows build settings reference](https://docs.unity.com/en-us/engine/6000.6/manual/platform-specific/windows/standalone-binaries).
+Unity calls the built application a **Player**. Its target architecture is a build setting, separate from the architecture of the Editor you used to open the project. Unity documents the available targets in its [Windows build settings reference](https://docs.unity.com/en-us/engine/6000.7/manual/platform-specific/windows/standalone-binaries).
 
 In the Unity Editor on the Windows on Arm device:
 
@@ -21,7 +21,7 @@ In the Unity Editor on the Windows on Arm device:
 
 ![Unity Editor with Tools > Robot open and Build ARM64 visible below Build. Select Build ARM64 to use the project's native ARM64 build command.#center](images/build-arm64-menu.png "Build ARM64 menu in Unity 6.6; the reference capture uses the earlier RobotWorkcell project name")
 
-The project's [BuildWorkcell.cs](https://github.com/odincodeshen/unity_woa_robot_workcell/blob/01cc626894ca7d1bc84cecd68ed203d11192ed9f/Assets/Editor/BuildWorkcell.cs) explicitly selects `OSArchitecture.ARM64` for this command, generates the scene, and calls Unity's build pipeline. Use this named ARM64 command for the tutorial.
+The project's [BuildWorkcell.cs](https://github.com/odincodeshen/unity_woa_robot_workcell/blob/09d2183b2be685f241f99006d55740a9866361ad/Assets/Editor/BuildWorkcell.cs) explicitly selects `OSArchitecture.ARM64` for this command, generates the scene, and calls Unity's build pipeline. Use this named ARM64 command for the tutorial.
 
 ## Find and launch the Player
 
@@ -39,7 +39,7 @@ Double-click `RobotWorkcell.exe`. Leave the default coordinates unchanged and se
 
 ![The Arm64 Player recording shows Success: cargo placed in green zone, with the blue cargo resting in the green destination to the left of the arm. The displayed green coordinates are X -2.00 and Z -1.50.#center](images/arm64-player.png "Recorded Arm64 Player result at the default left-side destination")
 
-This reference frame comes from the recording used for the GIF. It shows the Player's rendered result; it is not a capture of the GUI build procedure you just followed. The recording's verification passed, as documented in the repository's [recording provenance](https://github.com/odincodeshen/unity_woa_robot_workcell/blob/01cc626894ca7d1bc84cecd68ed203d11192ed9f/docs/VALIDATION.md#evidence-archive).
+This earlier Unity 6.6 reference frame comes from the recording used for the GIF. It shows the Player's rendered result; it is not a capture of the GUI build procedure you just followed. The recording's verification passed, as documented in the repository's [recording provenance](https://github.com/odincodeshen/unity_woa_robot_workcell/blob/09d2183b2be685f241f99006d55740a9866361ad/docs/VALIDATION.md#evidence-archive).
 
 A visible transfer shows that the application runs. The next task is to verify that this run is native Arm64 and that the result report belongs to a completed transfer.
 

@@ -13,7 +13,7 @@ learning_objectives:
     - Inspect a fresh report to verify native execution and the transfer result
 prerequisites:
     - A Windows on Arm device with a graphics configuration suitable for Unity
-    - Unity 6000.6.11f1 ARM64 Editor with Windows ARM64 Mono Player support installed
+    - Unity 6000.7.1f1 LTS ARM64 Editor with Windows ARM64 Mono Player support installed
     - An appropriate Unity license activated on the development device
     - Familiarity with File Explorer and basic PowerShell use
 author: Odin Shen
@@ -37,15 +37,15 @@ operatingsystems:
 further_reading:
     - resource:
         title: Unity robot workcell source at the tutorial revision
-        link: https://github.com/odincodeshen/unity_woa_robot_workcell/tree/01cc626894ca7d1bc84cecd68ed203d11192ed9f
+        link: https://github.com/odincodeshen/unity_woa_robot_workcell/tree/09d2183b2be685f241f99006d55740a9866361ad
         type: website
     - resource:
-        title: Unity 6.6 system requirements
-        link: https://docs.unity.com/en-us/engine/6000.6/manual/get-started/install-and-upgrade/getting-started-installing-unity/system-requirements
+        title: Unity 6.7 LTS system requirements
+        link: https://docs.unity.com/en-us/engine/6000.7/manual/get-started/install-and-upgrade/getting-started-installing-unity/system-requirements
         type: documentation
     - resource:
-        title: Unity 6.6 Windows build settings
-        link: https://docs.unity.com/en-us/engine/6000.6/manual/platform-specific/windows/standalone-binaries
+        title: Unity 6.7 Windows build settings
+        link: https://docs.unity.com/en-us/engine/6000.7/manual/platform-specific/windows/standalone-binaries
         type: documentation
     - resource:
         title: Windows on Arm documentation

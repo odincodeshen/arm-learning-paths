@@ -30,21 +30,13 @@ X and Z are the horizontal floor axes. In the current layout, the green destinat
 
 ![The Unity robot approaches the blue cargo, carries it to the green destination on the left, releases it and finishes with a success message. Follow the sequence to recognize the transfer stages.#center](images/robot-transfer-demo.gif "Reference Arm64 recording of the default transfer")
 
-This reference recording illustrates the default transfer. It comes from an earlier documentation build with automated start and frame capture; your own run still needs a fresh result report.
+This earlier Unity 6.6 recording illustrates the default transfer. It comes from an earlier documentation build with automated start and frame capture; your own run still needs a fresh result report.
 
 ## Connect the motion to the controller
 
-The behavior is implemented in [Workcell.cs at the tutorial revision](https://github.com/odincodeshen/unity_woa_robot_workcell/blob/01cc626894ca7d1bc84cecd68ed203d11192ed9f/Assets/Workcell.cs). The following description comes from that source.
+The behavior is implemented in [Workcell.cs at the tutorial revision](https://github.com/odincodeshen/unity_woa_robot_workcell/blob/09d2183b2be685f241f99006d55740a9866361ad/Assets/Workcell.cs). The following description comes from that source.
 
-```mermaid
-flowchart LR
-    A[Cargo and destination] --> B[Transfer state machine]
-    B --> C[Tool waypoint]
-    C --> D[Visual arm IK]
-    B --> E[Release cargo]
-    E --> F[Unity physics]
-    F --> G[Verification report]
-```
+The transfer state machine selects a tool waypoint, then IK positions the visual arm. Releasing the cargo switches it to Unity physics, whose observations feed the verification report.
 
 The controller advances through eight stages:
 
@@ -59,11 +51,34 @@ The controller advances through eight stages:
 | Release cargo | Return the cargo to dynamic physics |
 | Retract and verify | Move the tool away and evaluate the transfer |
 
-At each stage, the tool moves toward a waypoint using [Vector3.MoveTowards](https://docs.unity.com/en-us/engine/6000.6/script-reference/unityengine/vector3/movetowards). The code then solves a two-link inverse-kinematics configuration: it derives the elbow position from the shoulder, tool position, and link lengths, and places the visual arm segments accordingly.
+At each stage, the tool moves toward a waypoint using [Vector3.MoveTowards](https://docs.unity.com/en-us/engine/6000.7/script-reference/unityengine/vector3/movetowards). The code then solves a two-link inverse-kinematics configuration: it derives the elbow position from the shoulder, tool position, and link lengths, and places the visual arm segments accordingly.
 
-During carrying, the cargo is kinematic and its position follows the tool by script. On release, its [Rigidbody](https://docs.unity.com/en-us/engine/6000.6/script-reference/unityengine/rigidbody) becomes dynamic, allowing gravity and floor collisions to affect it. Watch that release transition: the carrying phase and the falling phase use different mechanisms.
+During carrying, the cargo is kinematic and its position follows the tool by script. On release, its [Rigidbody](https://docs.unity.com/en-us/engine/6000.7/script-reference/unityengine/rigidbody) becomes dynamic, allowing gravity and floor collisions to affect it. Watch that release transition: the carrying phase and the falling phase use different mechanisms.
 
 This example uses visual arm positioning and scripted gripping. It does not model joint-motor torque or gripping through finger friction, and it does not use machine learning. Its controller is sufficient to exercise the scene, rendering, control loop, and cargo physics together.
+
+## Understand the elbow-up IK solution
+
+The waypoints and `MoveTowards` advance the tool. Inverse kinematics then finds a visual arm pose that reaches that tool position.
+
+![In the selected bending plane, shoulder S and tool target T have midpoint M. Equal links of length L meet at the upper elbow E; height h and half the shoulder-to-target distance form a right triangle.#center](images/ik-geometry.svg "Equal-link IK geometry; the solid arm selects the elbow-up solution")
+
+This example has two equal links of length `L = 1.8`. For a reachable, nondegenerate target, let `d` be the distance from shoulder `S` to target `T`. The elbow lies above the midpoint `M` in the chosen bending plane. Pythagoras gives its offset height:
+
+\[
+h = \sqrt{L^2 - (d/2)^2}
+\]
+
+The code uses `dir` along the shoulder-to-target line and `bend` perpendicular to it. It obtains `bend` by projecting world up onto the plane perpendicular to `dir`, selecting the upward-bending solution:
+
+```csharp
+Vector3 dir = delta.normalized;
+Vector3 bend = Vector3.ProjectOnPlane(Vector3.up, dir).normalized;
+Vector3 elbow = baseP + dir * dist * .5f
+    + bend * Mathf.Sqrt(1.8f * 1.8f - dist * dist * .25f);
+```
+
+These expressions are from `Workcell.cs`; you do not need to edit them. The midpoint term plus the perpendicular height positions the elbow, and `Segment` places each visual link between its endpoints. The dashed arm shows the other solution in that same plane. A target directly along world up makes the projected bend direction degenerate; the example is not a general IK solver with complete joint-limit or singularity handling.
 
 ## Explore the position controls
 
