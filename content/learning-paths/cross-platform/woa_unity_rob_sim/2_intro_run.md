@@ -34,7 +34,7 @@ This earlier Unity 6.6 recording illustrates the default transfer. It comes from
 
 ## Connect the motion to the controller
 
-The behavior is implemented in [Workcell.cs at the tutorial revision](https://github.com/odincodeshen/unity_woa_robot_workcell/blob/09d2183b2be685f241f99006d55740a9866361ad/Assets/Workcell.cs). The following description comes from that source.
+The behavior is implemented in [Workcell.cs at the tutorial revision](https://github.com/odincodeshen/unity_woa_robot_workcell/blob/2f7c81faa8206083d75037162c432f1d2f240592/Assets/Workcell.cs). The following description comes from that source.
 
 The transfer state machine selects a tool waypoint, then IK positions the visual arm. Releasing the cargo switches it to Unity physics, whose observations feed the verification report.
 

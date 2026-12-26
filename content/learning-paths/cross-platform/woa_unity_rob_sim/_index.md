@@ -37,7 +37,7 @@ operatingsystems:
 further_reading:
     - resource:
         title: Unity robot workcell source at the tutorial revision
-        link: https://github.com/odincodeshen/unity_woa_robot_workcell/tree/09d2183b2be685f241f99006d55740a9866361ad
+        link: https://github.com/odincodeshen/unity_woa_robot_workcell/tree/2f7c81faa8206083d75037162c432f1d2f240592
         type: website
     - resource:
         title: Unity 6.7 LTS system requirements

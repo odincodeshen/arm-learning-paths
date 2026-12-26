@@ -21,7 +21,7 @@ In the Unity Editor on the Windows on Arm device:
 
 ![Unity Editor with Tools > Robot open and Build ARM64 visible below Build. Select Build ARM64 to use the project's native ARM64 build command.#center](images/build-arm64-menu.png "Build ARM64 menu in Unity 6.6; the reference capture uses the earlier RobotWorkcell project name")
 
-The project's [BuildWorkcell.cs](https://github.com/odincodeshen/unity_woa_robot_workcell/blob/09d2183b2be685f241f99006d55740a9866361ad/Assets/Editor/BuildWorkcell.cs) explicitly selects `OSArchitecture.ARM64` for this command, generates the scene, and calls Unity's build pipeline. Use this named ARM64 command for the tutorial.
+The project's [BuildWorkcell.cs](https://github.com/odincodeshen/unity_woa_robot_workcell/blob/2f7c81faa8206083d75037162c432f1d2f240592/Assets/Editor/BuildWorkcell.cs) explicitly selects `OSArchitecture.ARM64` for this command, generates the scene, and calls Unity's build pipeline. Use this named ARM64 command for the tutorial.
 
 ## Find and launch the Player
 
@@ -31,7 +31,7 @@ In File Explorer, open the project root and locate:
 Build-ARM64/RobotWorkcell.exe
 ```
 
-This is the output location defined by the build source. Keep the entire `Build-ARM64` directory together: the application also needs its data directory and runtime files. The source ZIP does not include a prebuilt Player.
+This is the output location defined by the build source. Keep the entire `Build-ARM64` directory together: the application also needs its data directory and runtime files. The source ZIP contains the project. A separately packaged Player is available in [Preview 2](https://github.com/odincodeshen/unity_woa_robot_workcell/releases/tag/v0.1.0-arm64-preview.2); the executable you build here is in your own `Build-ARM64` directory.
 
 Double-click `RobotWorkcell.exe`. Leave the default coordinates unchanged and select **Run verification** in the application window. Observe the transfer, then leave the Player open for the report check in the next section.
 
@@ -39,7 +39,7 @@ Double-click `RobotWorkcell.exe`. Leave the default coordinates unchanged and se
 
 ![The Arm64 Player recording shows Success: cargo placed in green zone, with the blue cargo resting in the green destination to the left of the arm. The displayed green coordinates are X -2.00 and Z -1.50.#center](images/arm64-player.png "Recorded Arm64 Player result at the default left-side destination")
 
-This earlier Unity 6.6 reference frame comes from the recording used for the GIF. It shows the Player's rendered result; it is not a capture of the GUI build procedure you just followed. The recording's verification passed, as documented in the repository's [recording provenance](https://github.com/odincodeshen/unity_woa_robot_workcell/blob/09d2183b2be685f241f99006d55740a9866361ad/docs/VALIDATION.md#evidence-archive).
+This earlier Unity 6.6 reference frame comes from the recording used for the GIF. It shows the Player's rendered result; it is not a capture of the GUI build procedure you just followed. The recording's verification passed, as documented in the repository's [recording provenance](https://github.com/odincodeshen/unity_woa_robot_workcell/blob/2f7c81faa8206083d75037162c432f1d2f240592/docs/VALIDATION.md#evidence-archive).
 
 A visible transfer shows that the application runs. The next task is to verify that this run is native Arm64 and that the result report belongs to a completed transfer.
 

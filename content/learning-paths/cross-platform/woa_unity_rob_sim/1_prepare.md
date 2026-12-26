@@ -12,7 +12,7 @@ In this Learning Path, you will run a pick-and-place workcell using [Unity](http
 
 A game engine provides a scene, rendering, an update loop, and physics in one application. This example combines those facilities with a small robot controller. It gives you a concrete way to test a robotics simulation workflow on your Windows on Arm device.
 
-The robot moves blue cargo into a green destination. You can preview the [recording of the complete transfer on an Arm64 Player](https://github.com/odincodeshen/unity_woa_robot_workcell/blob/09d2183b2be685f241f99006d55740a9866361ad/docs/images/robot-transfer-demo.gif).
+The robot moves blue cargo into a green destination. You can preview the [recording of the complete transfer on an Arm64 Player](https://github.com/odincodeshen/unity_woa_robot_workcell/blob/2f7c81faa8206083d75037162c432f1d2f240592/docs/images/robot-transfer-demo.gif).
 
 **Draft — validation pending:** The revised project passed an author native Arm64 build and default self-test on Unity 6000.7.1f1 LTS. The complete reader procedure in this draft has not yet been replayed from start to finish.
 
@@ -26,19 +26,19 @@ The recorded reference run used Windows 11 build 28020 on an NVIDIA RTX Spark N1
 
 ## Get the supplied project
 
-**Draft — source publication pending:** The revised project commit is prepared locally. The archive link below requires that commit to be uploaded before readers can use it.
+The tutorial uses the fixed source revision associated with **Preview 2**, including the current project documentation and component notices. Its runtime scripts and dependency manifests match the tested `09d2183` build.
 
-<!-- VERIFY: Publish project commit 09d2183b2be685f241f99006d55740a9866361ad and verify its archive download before releasing this Learning Path. -->
+**Optional preview:** To try the workcell before opening Unity, download the [complete ARM64 Player ZIP](https://github.com/odincodeshen/unity_woa_robot_workcell/releases/download/v0.1.0-arm64-preview.2/RobotWorkcell-ARM64-preview.2.zip), extract all files, and launch `RobotWorkcell-ARM64-preview.2/RobotWorkcell.exe`. Select **Run verification** at the default coordinates. This packaged Player does not require Unity Editor; continue with the source project below to complete the Editor and build steps in this Learning Path.
 
 **Procedure awaiting validation.** In your browser on the Windows on Arm device:
 
-1. Download the [project source ZIP for revision 09d2183](https://github.com/odincodeshen/unity_woa_robot_workcell/archive/09d2183b2be685f241f99006d55740a9866361ad.zip).
+1. Download the [project source ZIP for revision 2f7c81f](https://github.com/odincodeshen/unity_woa_robot_workcell/archive/2f7c81faa8206083d75037162c432f1d2f240592.zip).
 2. In File Explorer, extract the archive into a location you can write to.
 3. Find the extracted directory containing `Assets`, `Packages`, and `ProjectSettings`. This directory is the Unity project root.
 
 The tutorial fixes the source revision so that later repository updates do not change the exercise. You will use the existing scene and scripts; no scene construction or C# coding is required.
 
-The repository's [MIT License and third-party notices](https://github.com/odincodeshen/unity_woa_robot_workcell/blob/09d2183b2be685f241f99006d55740a9866361ad/THIRD_PARTY_NOTICES.md) describe the source license scope. Install and license Unity separately.
+The repository's [MIT License and third-party notices](https://github.com/odincodeshen/unity_woa_robot_workcell/blob/2f7c81faa8206083d75037162c432f1d2f240592/THIRD_PARTY_NOTICES.md) describe the source license scope. The [source provenance](https://github.com/odincodeshen/unity_woa_robot_workcell/blob/2f7c81faa8206083d75037162c432f1d2f240592/docs/SOURCE_PROVENANCE.md) identifies project and dependency origins. The original contributions use MIT; Unity and bundled components retain their own terms. Install and license Unity separately for the development steps.
 
 ## Open the project in Unity
 
