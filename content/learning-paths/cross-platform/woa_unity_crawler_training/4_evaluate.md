@@ -1,0 +1,83 @@
+---
+title: Test your robot and compare two policy sizes
+description: Replay your initial and final checkpoints, measure distance on 50 matched goals and interpret the results for two supplied models.
+weight: 5
+draft: true
+layout: learningpathall
+---
+
+## Watch your policy twice
+
+<!-- VERIFY: Confirm the visibility and timing of the viewer labels by eye. -->
+In the same PowerShell window, load the two checkpoints from your training folder. Keep `$model` set to the network size you trained. A small network cannot load the weights of the large one.
+
+```powershell
+$before = "$folder\initial.pt"
+$after = "$folder\policy-150.pt"
+& $py -B .\train.py --player $player --model $model --compare $before --eval $after --watch
+```
+
+Watch **01 Before training** and **02 After PPO training**. Both attempts use the same goal and turn off exploration. Compare **Goal distance** at decision 64. Let the window close automatically.
+
+The two Unity camera captures below show one arena from a small-model replay without the control panel. Use the green cube as a fixed reference point.
+
+![In the Unity view, the untrained Crawler finishes on the left, close to its starting point and far from the green cube on the right.#center](images/before-training.png "Initial weights • 12.00 units remaining after 64 decisions")
+
+![In the same Unity arena, the trained Crawler finishes beside the green cube on the right. Its body has crossed most of the initial gap.#center](images/after-training.png "After 150 updates • 1.88 units remaining after 64 decisions")
+
+## Test your own checkpoints on 50 goals
+
+One replay can be misleading. Test the same two policies on five sets of ten goal placements. The placement seeds differ from those used during training and periodic evaluation. Each pair starts with the same goal for both policies.
+
+```powershell
+$test = "test-$run"
+& $py -B .\train.py --player $player --model $model --compare $before --eval $after --run $test
+$result = Get-Content ".\runs\$test\summary.json" -Raw | ConvertFrom-Json
+$training.initial_actor -eq $result.baseline_actor
+$training.final_actor -eq $result.final_actor
+$result.baseline, $result.trained | Format-Table n, mean_remaining, within_two
+```
+
+Both fingerprint checks should return `True`. If either differs, check the run folder and checkpoint names before interpreting the scores. The first row uses the initial weights. The second uses the trained weights.
+
+Here is the table from a small-model test with a freshly built Arm64 Player. Your values may differ.
+
+```output
+ n mean_remaining within_two
+ - -------------- ----------
+50          12.00          0
+50           1.75         35
+```
+
+Look for a **lower** `mean_remaining` and a **higher** `within_two`. The first measures the average distance still to go. The second counts attempts that ended within two Unity units of the target. The reference policy did that in 35 of 50 attempts. This threshold describes proximity at the end of the episode. It does not require contact with the cube.
+
+## Compare the supplied small and large policies
+
+You have just tested your own work. Now use `compare.py` to evaluate the two supplied checkpoint pairs in `models\small` and `models\large`. You can make this comparison even if you trained only one network.
+
+```powershell
+& $py -B .\compare.py --player $player
+```
+
+The script prints the path to a JSON report in `runs`. Here are the results from the local sample. Each model trained once with seed 241 for 150 updates on the same Windows on Arm PC. PyTorch used [one CPU thread for tensor operations](https://docs.pytorch.org/docs/stable/generated/torch.set_num_threads.html). The simulation gave each robot 64 decisions and a target 12 units away, within 10 degrees of straight ahead.
+
+| Policy | Trainable parameters | Recorded training time | Mean final distance | Within two units |
+| --- | ---: | ---: | ---: | ---: |
+| Small | 20,137 | 36.1 s | 1.75 | 35 of 50 |
+| Large | 1,095,209 | 99.0 s | 1.52 | 36 of 50 |
+
+The script measures distance again each time you run it. It reads training times from the supplied reports, so these times stay the same even when you train your own model. They include starting the Player, periodic evaluation and saving checkpoints. They exclude Python imports. To find the time for your own run, read `seconds` in its `summary.json`. Treat these times as examples from individual runs.
+
+## Did the two policies succeed on the same goals?
+
+The totals differ by just one. To check whether both policies succeeded on the same goals, open the supplied `models\small\test.json` and `models\large\test.json`. In each report, find the first entry in `pairs` with seed `71501`. Compare the first number in `trained.per_arena` for each model. These values measure progress. A value of 10 or more means the robot finished within two units.
+
+For that first arena, progress was 10.12 for the small policy and 10.55 for the large policy. Both reached the threshold. Match the remaining entries by seed and position in the array to see where the outcomes differ.
+
+In the recorded comparison, both policies met the threshold on 22 goals. Only the small policy met it on 13, only the large policy on 14, and neither on one. That makes **27 goals where the outcomes differed**, even though the totals were close.
+
+These 50 trials test two fixed policies on different goals. They cannot establish that a larger network generally learns better. To explore how initialization affects the result, repeat training with another seed and hold the evaluation goals fixed.
+
+## What you have learned
+
+You trained and reloaded a robot controller on Windows on Arm, checked that the correct weights ran and measured how close the robot finished to its goals. You also saw why outcomes on individual goals can reveal differences that a single total hides.
