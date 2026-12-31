@@ -4,7 +4,6 @@ description: Train a four-legged robot from random weights on an Arm CPU, replay
 draft: true
 cascade:
     draft: true
-# VERIFY: Estimate with Unity and Python installed. Time a first-time walkthrough.
 minutes_to_complete: 45
 who_is_this_for: Windows developers who want to train a robot in a physics simulator and test its behavior on the same Arm device.
 learning_objectives:

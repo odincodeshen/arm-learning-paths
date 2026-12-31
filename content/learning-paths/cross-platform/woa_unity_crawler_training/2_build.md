@@ -10,10 +10,8 @@ layout: learningpathall
 
 The Unity Player is the executable that runs the physics simulation. Python starts it in training mode and communicates with it on your PC.
 
-<!-- VERIFY: Walk through the Unity Hub and Editor menus interactively. The clean batch build used the same CrawlerTools.Build method. -->
-
-1. In [Unity Hub](https://unity.com/download), check **Installs** for Unity 6000.6.11f1 Arm64 and Windows Arm64 Mono Player support. Confirm your Unity license is active.
-2. Select **Projects > Add > Add project from disk**. Choose the folder that contains `Assets` and `train.py`.
+1. In Unity Hub, check **Installs** for Unity 6000.6.11f1 Arm64 and Windows Arm64 Mono Player support. Confirm your Unity license is active.
+2. To [add the project from disk](https://docs.unity.com/en-us/hub/project-manage), select **Projects > Add > Add project from disk**. Choose the folder that contains `Assets` and `train.py`.
 3. Open the project and wait for Unity to import the packages. Select **Tools > Crawler > Open Crawler** to load `Assets/CrawlerDemo/CrawlerTutorial.unity`.
 4. With Play Mode off, select **Tools > Crawler > Build ARM64**. Wait for the build to finish.
 

@@ -8,7 +8,6 @@ layout: learningpathall
 
 ## Watch your policy twice
 
-<!-- VERIFY: Confirm the visibility and timing of the viewer labels by eye. -->
 In the same PowerShell window, load the two checkpoints from your training folder. Keep `$model` set to the network size you trained. A small network cannot load the weights of the large one.
 
 ```powershell
@@ -19,7 +18,7 @@ $after = "$folder\policy-150.pt"
 
 Watch **01 Before training** and **02 After PPO training**. Both attempts use the same goal and turn off exploration. Compare **Goal distance** at decision 64. Let the window close automatically.
 
-The two Unity camera captures below show one arena from a small-model replay without the control panel. Use the green cube as a fixed reference point.
+The Unity window shows the first of ten arenas. The terminal reports the mean distance across all ten, so the two distances can differ. The two camera captures below show the first arena from a small-model replay without the control panel. Use the green cube as a fixed reference point.
 
 ![In the Unity view, the untrained Crawler finishes on the left, close to its starting point and far from the green cube on the right.#center](images/before-training.png "Initial weights • 12.00 units remaining after 64 decisions")
 
@@ -27,18 +26,29 @@ The two Unity camera captures below show one arena from a small-model replay wit
 
 ## Test your own checkpoints on 50 goals
 
-One replay can be misleading. Test the same two policies on five sets of ten goal placements. The placement seeds differ from those used during training and periodic evaluation. Each pair starts with the same goal for both policies.
+Run the following block as a single command, including the braces. One replay can be misleading. Test the same two policies on five sets of ten goal placements. The placement seeds differ from those used during training and periodic evaluation. Each pair starts with the same goal for both policies.
 
 ```powershell
-$test = "test-$run"
-& $py -B .\train.py --player $player --model $model --compare $before --eval $after --run $test
-$result = Get-Content ".\runs\$test\summary.json" -Raw | ConvertFrom-Json
-$training.initial_actor -eq $result.baseline_actor
-$training.final_actor -eq $result.final_actor
-$result.baseline, $result.trained | Format-Table n, mean_remaining, within_two
+& {
+    $ErrorActionPreference = 'Stop'
+    $test = "test-$run-$([guid]::NewGuid().ToString('N'))"
+    & $py -B .\train.py --player $player --model $model --compare $before --eval $after --run $test
+    if ($LASTEXITCODE -ne 0) { throw "Evaluation failed (exit $LASTEXITCODE)." }
+
+    $result = Get-Content ".\runs\$test\summary.json" -Raw | ConvertFrom-Json
+    if (!$result.clean_exit -or $result.baseline.n -ne 50 -or $result.trained.n -ne 50) {
+        throw 'Expected a clean exit and 50 trials for each checkpoint.'
+    }
+    if (!$training.initial_actor -or !$training.final_actor -or
+        $training.initial_actor -ne $result.baseline_actor -or
+        $training.final_actor -ne $result.final_actor) {
+        throw 'The checkpoints do not match this training run.'
+    }
+    $result.baseline, $result.trained | Format-Table n, mean_remaining, within_two
+}
 ```
 
-Both fingerprint checks should return `True`. If either differs, check the run folder and checkpoint names before interpreting the scores. The first row uses the initial weights. The second uses the trained weights.
+Each attempt gets a new folder. The table appears only after the evaluation exits successfully, both checkpoints match your training report and both sets contain 50 trials. The first row uses the initial weights. The second uses the trained weights.
 
 Here is the table from a small-model test with a freshly built Arm64 Player. Your values may differ.
 
@@ -76,7 +86,7 @@ For that first arena, progress was 10.12 for the small policy and 10.55 for the 
 
 In the recorded comparison, both policies met the threshold on 22 goals. Only the small policy met it on 13, only the large policy on 14, and neither on one. That makes **27 goals where the outcomes differed**, even though the totals were close.
 
-These 50 trials test two fixed policies on different goals. They cannot establish that a larger network generally learns better. To explore how initialization affects the result, repeat training with another seed and hold the evaluation goals fixed.
+These 50 trials test two fixed policies on different goals. They cannot establish that a larger network generally learns better. To explore variation across training runs, change the training seed and keep the evaluation goals fixed. The seed affects the starting weights, exploration, batch order and training goals. You cannot attribute a change in the score to the starting weights alone.
 
 ## What you have learned
 
