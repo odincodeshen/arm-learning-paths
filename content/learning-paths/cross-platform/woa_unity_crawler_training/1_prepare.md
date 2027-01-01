@@ -14,9 +14,11 @@ On one [Windows on Arm](https://learn.microsoft.com/en-us/windows/arm/overview) 
 
 The sample uses the robot, joint controls and scene assets from [Unity ML-Agents](https://github.com/Unity-Technologies/ml-agents). It adds a C# training interface and a Python trainer. You can start here without completing another Learning Path or installing the ML-Agents Python trainer.
 
+Allow about 45 minutes for the main exercise with Unity and Python already installed. The optional reward shaping experiment adds a second training run and two Player builds.
+
 ## Open the training project
 
-[Download the Crawler training project (ZIP)](https://github.com/odincodeshen/unity_woa_crawler_training/archive/45c288752dcb0f87c1674c79fa3d3e66d398dcf0.zip) and extract it to a short, writable path on your PC. The archive contains the [tested GitHub revision](https://github.com/odincodeshen/unity_woa_crawler_training/tree/45c288752dcb0f87c1674c79fa3d3e66d398dcf0). Open the extracted project folder and check that both `models\small` and `models\large` are present.
+[Download the Crawler training project (ZIP)](https://github.com/odincodeshen/unity_woa_crawler_training/archive/703275b518b54158cedf86acbb4c3403fe3b7f5d.zip) and extract it to a short, writable path on your PC. The archive contains the [tested GitHub revision](https://github.com/odincodeshen/unity_woa_crawler_training/tree/703275b518b54158cedf86acbb4c3403fe3b7f5d). Open the extracted project folder and check that both `models\small` and `models\large` are present.
 
 In File Explorer, locate the folder that contains all of these items.
 

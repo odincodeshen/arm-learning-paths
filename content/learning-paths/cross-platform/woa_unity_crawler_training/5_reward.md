@@ -16,18 +16,35 @@ With the original weight, a robot that stays fully upright for all 64 decisions 
 
 In the project PowerShell window, keep `$folder` from the training page. If you reopened PowerShell, start in the folder containing `train.py`. Run `$folder = ".\runs\YOUR-RUN"`, replacing `YOUR-RUN` with the name of your original training folder. Choose the folder that contains both `policy-150.pt` and `summary.json`.
 
-Run this block to identify the original checkpoint and its training settings.
+Run this block before editing Unity. It checks the original checkpoint and defines a function you will reuse for the second run. The training report records the mean return before training. Subtracting mean progress leaves the upright bonus, which should equal `64 × weight × mean_upright`.
 
 ```powershell
 $py = ".\.venv\Scripts\python.exe"
 $player = ".\Build-Crawler-ARM64\CrawlerTutorial.exe"
-$original = "$folder\policy-150.pt"
-$config = Get-Content "$folder\summary.json" -Raw -ErrorAction Stop | ConvertFrom-Json
+$config = $null
+function Get-CrawlerTrainingReport($path, $weight) {
+    $report = Get-Content -LiteralPath "$path\summary.json" -Raw -ErrorAction Stop | ConvertFrom-Json
+    $start = $report.before
+    if (!$report.clean_exit -or $report.transitions -ne 96000 -or $report.horizon -ne 64 -or
+        !$report.initial_actor -or !$report.final_actor -or $report.model -notin 'small','large' -or
+        $null -eq $report.seed -or !(Test-Path -LiteralPath "$path\policy-150.pt" -PathType Leaf)) {
+        throw "Select a complete training run in $path."
+    }
+    if ($null -eq $start.mean_return -or $null -eq $start.mean_progress -or
+        $null -eq $start.mean_upright -or $start.mean_upright -le 0) {
+        throw "Missing initial evaluation in $path."
+    }
+    $bonus = $start.mean_return - $start.mean_progress
+    if ([math]::Abs($bonus - 64 * $weight * $start.mean_upright) -gt 0.001) {
+        throw "Expected upright weight $weight in $path. Check the run folder and Player build."
+    }
+    return $report
+}
+$config = Get-CrawlerTrainingReport $folder 0.015
 $config | Select-Object model, seed, transitions, clean_exit
-Test-Path -LiteralPath $original -PathType Leaf
 ```
 
-Check for your chosen model, the original seed (default `241`), `96000` transitions and a clean exit. The last line must print `True`. If any check fails, select the correct training folder before you continue.
+Check for your chosen model, the original seed (default `241`), `96000` transitions and a clean exit. If the weight check fails, select the run you trained with `0.015f` and repeat the block. Keep this PowerShell window open.
 
 ## Change one line and rebuild the Player
 
@@ -58,29 +75,32 @@ Wait for `Complete`. Keep the window open so you can use `$variant` in the compa
 
 ## Compare two trained policies
 
-Run the entire block, including the braces. Both checkpoints come from update 150. The script checks the starting weights, the new bonus and the two checkpoints. With the new weight, the total upright bonus over 64 decisions should equal `6.4 × mean_upright`.
+Run the entire block, including the braces. Both checkpoints come from update 150. Check that the new run used the larger bonus, started with the same actor and ended with a different actor.
 
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    $new = Get-Content ".\runs\$variant\summary.json" -Raw | ConvertFrom-Json
-    if (!$new.clean_exit -or $new.transitions -ne 96000 -or
-        !$config.initial_actor -or $new.initial_actor -ne $config.initial_actor) {
-        throw 'Check the model, seed and completed training run.'
+    $config = Get-CrawlerTrainingReport $folder 0.015
+    $new = Get-CrawlerTrainingReport ".\runs\$variant" 0.1
+    if ($new.model -ne $config.model -or $new.seed -ne $config.seed -or
+        $new.initial_actor -ne $config.initial_actor) {
+        throw 'Check that both runs used the same model, seed and starting weights.'
     }
-    $bonus = $new.before.mean_return - $new.before.mean_progress
-    if ([math]::Abs($bonus - 6.4 * $new.before.mean_upright) -gt 0.001) {
-        throw 'Check the 0.1f edit, rebuild the Player and train again.'
+    if ($new.final_actor -eq $config.final_actor) {
+        throw 'The final actors are identical. Check the run folders before comparing policies.'
     }
+    $original = "$folder\policy-150.pt"
     $changed = ".\runs\$variant\policy-150.pt"
     $pair = "compare-$([guid]::NewGuid().ToString('N'))"
-    & $py -B .\train.py --player $player --model $config.model --compare $original --eval $changed --run $pair
+    $log = & $py -B .\train.py --player $player --model $config.model --compare $original --eval $changed --run $pair
     if ($LASTEXITCODE -ne 0) { throw 'Evaluation failed.' }
     $r = Get-Content ".\runs\$pair\summary.json" -Raw | ConvertFrom-Json
     if (!$r.clean_exit -or $r.baseline.n -ne 50 -or $r.trained.n -ne 50 -or
+        $r.baseline_actor -eq $r.final_actor -or
         $r.baseline_actor -ne $config.final_actor -or $r.final_actor -ne $new.final_actor) {
         throw 'Check the two checkpoints and the number of trials.'
     }
+    $log | Where-Object { $_ -match 'mean distance' }
     foreach ($key in 'baseline','trained') {
         $up = $r.pairs | ForEach-Object { $_.$key.mean_upright }
         $mean = ($up | Measure-Object -Average).Average
@@ -89,7 +109,9 @@ Run the entire block, including the braces. Both checkpoints come from update 15
 }
 ```
 
-Here, `baseline` means the policy trained with `0.015` and `trained` means the policy trained with `0.1`. For the small model with seed 241, the reference run printed these results among the log messages.
+Scores appear only after both checkpoints pass the checks. For a weight mismatch, check the selected folder and rebuild the Player with the intended weight before retraining. Identical actors cannot show the effect of a policy change.
+
+Here, `baseline` means the policy trained with `0.015` and `trained` means the policy trained with `0.1`. For the small model with seed 241, the reference run printed the following results.
 
 ```output
   baseline  mean distance 1.75   within 2 units 35/50

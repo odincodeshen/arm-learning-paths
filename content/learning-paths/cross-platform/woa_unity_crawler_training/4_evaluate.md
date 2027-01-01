@@ -6,6 +6,35 @@ draft: true
 layout: learningpathall
 ---
 
+## Resume a previous training run
+
+If you still have the training PowerShell window open, skip to [Watch your policy twice](#watch-your-policy-twice).
+
+Otherwise, open PowerShell in the folder containing `train.py`. In File Explorer, open `runs` and find your training folder. It contains `initial.pt`, `policy-150.pt` and `summary.json`. Run this line by itself and enter only the folder name, such as `small-20261223-184115`. Use the name from your PC.
+
+```powershell
+$run = (Read-Host 'Training folder name under runs').Trim()
+```
+
+Restore the paths and read the model size from the training report.
+
+```powershell
+$py = ".\.venv\Scripts\python.exe"
+$player = ".\Build-Crawler-ARM64\CrawlerTutorial.exe"
+$folder = ".\runs\$run"
+$training = Get-Content -LiteralPath "$folder\summary.json" -Raw -ErrorAction Stop | ConvertFrom-Json
+$model = $training.model
+foreach ($file in @($py, $player, "$folder\initial.pt", "$folder\policy-150.pt")) {
+    if (!(Test-Path -LiteralPath $file -PathType Leaf)) { throw "Missing file $file" }
+}
+if (!$training.clean_exit -or $training.transitions -ne 96000 -or $model -notin 'small','large') {
+    throw 'Select a completed training run with 150 updates.'
+}
+$training | Select-Object model, seed, transitions, clean_exit
+```
+
+Check the model name, `96000` transitions and a clean exit. If the report or a checkpoint is missing, select the original training folder. If Python or the Player is missing, repeat the corresponding setup or build step.
+
 ## Watch your policy twice
 
 In the same PowerShell window, load the two checkpoints from your training folder. Keep `$model` set to the network size you trained. A small network cannot load the weights of the large one.
