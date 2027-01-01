@@ -32,7 +32,17 @@ If you get `False`, check the Unity Console for build errors before continuing. 
 
 ## Follow one decision
 
-Open `Assets/CrawlerDemo/PpoBridge.cs`. Each `Arena` represents one simulated robot. Ten arenas share one policy. Follow one robot through a single decision.
+Open `Assets/CrawlerDemo/PpoBridge.cs` in your code editor. Each `Arena` represents one simulated robot. Ten arenas share one policy. You can follow one decision without changing the code or rebuilding the Player.
+
+Search for `a.Apply(reader)`. These three lines show how Unity handles a set of actions from Python.
+
+```csharp
+foreach (var a in arenas) a.Apply(reader);
+for (int k=0;k<Repeat;k++) Physics.Simulate(Time.fixedDeltaTime);
+foreach (var a in arenas) a.Score();
+```
+
+Unity applies the actions to all ten robots, advances the shared simulation five times (`Repeat = 5`) and scores each robot. Use the table to trace where the actions come from and how the results return to Python.
 
 | Stage | Code to inspect | What changes |
 | --- | --- | --- |
@@ -42,6 +52,22 @@ Open `Assets/CrawlerDemo/PpoBridge.cs`. Each `Arena` represents one simulated ro
 | Score | `Arena.Score` | Unity measures how much closer the body moved and adds a small reward for staying upright. |
 
 ## Predict the reward
+
+In `PpoBridge.cs`, search for `public void Score()` to see how Unity calculates the reward for one robot.
+
+```csharp
+public void Score()
+{
+    float next = Distance-Remaining();
+    upright = Mathf.Clamp01(agent.body.up.y);
+    reward = next-progress + 0.015f*upright;
+    progress = next;
+}
+```
+
+`next` measures total progress since the robot started. Subtracting the previous value, `progress`, gives the distance gained in this decision. The upright bonus ranges from 0 to 0.015. The last line saves the new progress for the next decision.
+
+Keep `0.015f` for your first training run. In the optional experiment, you can change this weight and test whether a larger bonus keeps the robot more upright.
 
 Suppose the horizontal distance falls from 12 to 11.8 units. The robot earns 0.2 for progress. If it stays fully upright, it earns another 0.015 for a total of 0.215. What happens if the next action takes it back to 12 units?
 

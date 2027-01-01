@@ -27,26 +27,82 @@ In File Explorer, locate the folder that contains all of these items.
 | `train.py` | Train and replay your own policy. |
 | `compare.py` and `models` | Test the two policies supplied with the sample. |
 
-Open PowerShell in that folder. Keep this window open so the variables you set remain available on the following pages.
+In File Explorer, click the address bar of that folder, type `powershell` and press **Enter**. Run each block separately and check its result before continuing.
 
-## Prepare Python and PyTorch
+## Check for a project environment
 
-Use [Python 3.13 for Windows Arm64](https://www.python.org/downloads/windows/). Make sure the `python` command starts that interpreter. Create a [virtual environment](https://docs.python.org/3.13/library/venv.html) to keep the training packages separate from your other projects. The requirements file selects the PyTorch CPU wheel for this Python version and architecture.
+The project uses Python 3.13 for Windows Arm64. First, check whether this project already has its own Python executable. The `$py` variable stores its path.
 
 ```powershell
-python -m venv .venv
 $py = ".\.venv\Scripts\python.exe"
-& $py -m pip install --only-binary=:all: --require-hashes -r .\requirements-arm64.txt
-& $py -c "import platform, torch; print(platform.machine(), torch.__version__)"
+Test-Path -LiteralPath $py -PathType Leaf
 ```
 
-Check the final line of the output.
+- **True** — You already have a project environment. Skip to [Verify PyTorch](#verify-pytorch) in this PowerShell window. You can use `$py` even if the system-wide `python` command opens the Microsoft Store.
+- **False** — This is the expected result for a freshly extracted project. Continue with the first-time setup.
+
+## First-time setup
+
+### Select Python 3.13 for Windows Arm64
+
+If you need Python, choose the **Windows installer (ARM64)** for a 3.13 release on the [Python downloads page](https://www.python.org/downloads/windows/). Note the installation folder. In File Explorer, locate `python.exe` in that folder and select **Copy as path**.
+
+Run this line by itself. At the prompt, paste the path and press **Enter**. PowerShell removes any surrounding double quotes. If you already use the `python` command for Arm64 Python 3.13, you can enter `python` instead.
+
+```powershell
+$python = (Read-Host 'Python 3.13 Arm64 executable').Trim().Trim('"')
+```
+
+Check the interpreter you selected. The `&` operator runs the executable stored in `$python`.
+
+```powershell
+& $python -c "import sys, sysconfig; print(sys.version.split()[0], sysconfig.get_platform())"
+```
+
+Look for `3.13.x` and `win-arm64`. The patch version can differ. The reference PC reported the following values.
 
 ```output
-ARM64 2.15.0+cpu
+3.13.17 win-arm64
 ```
 
-The reference runs used Arm64 Python 3.13.17 and PyTorch 2.15.0+cpu. This version check helps you spot setup problems early. Later, the trainer checks the running Python process and the machine types of the executable files.
+If you see `Python was not found`, the Microsoft Store opens, or the version or platform differs, repeat the prompt with the full path to your Arm64 Python 3.13 executable. Continue only when both values match.
+
+### Create the virtual environment
+
+Use the interpreter you just checked to create a [virtual environment](https://docs.python.org/3.13/library/venv.html) in the project folder. Check that the executable now exists at the path you saved in `$py`.
+
+```powershell
+& $python -m venv .venv
+Test-Path -LiteralPath $py -PathType Leaf
+```
+
+Continue only if the command finishes without errors and prints `True`. If it fails, check the interpreter and make sure you can write to the project folder.
+
+### Install PyTorch
+
+Install the pinned packages with the virtual environment's Python.
+
+```powershell
+& $py -m pip install --only-binary=:all: --require-hashes -r .\requirements-arm64.txt
+```
+
+## Verify PyTorch
+
+Check the project's Python version, platform and PyTorch version together.
+
+```powershell
+& $py -c "import sys, sysconfig, torch; print(sys.version.split()[0], sysconfig.get_platform(), torch.__version__)"
+```
+
+The reference environment printed the following line. The Python patch version can differ.
+
+```output
+3.13.17 win-arm64 2.15.0+cpu
+```
+
+If Python reports `No module named 'torch'`, run [Install PyTorch](#install-pytorch) and repeat this check. If the project interpreter fails to start or uses a different Python version or architecture, extract a fresh copy of the project into a separate folder and follow the first-time setup there.
+
+Once the check passes, keep this PowerShell window open while you build the Unity Player.
 
 ## What you have learned
 

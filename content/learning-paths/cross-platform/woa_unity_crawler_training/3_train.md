@@ -6,6 +6,42 @@ draft: true
 layout: learningpathall
 ---
 
+## How PPO uses the reward
+
+The Crawler learns from the rewards you traced in Unity. In `train.py`, [Proximal Policy Optimization (PPO)](https://arxiv.org/abs/1707.06347) updates two networks. The **actor** selects movements and the **critic** estimates future rewards. When an action leads to a better outcome than the critic predicted, PPO encourages the actor to choose that action more often in similar situations. Clipping reduces the incentive for large policy changes in one update.
+
+For another example of PPO in robotics, see [Train a Humanoid Locomotion Policy with Isaac Lab on DGX Spark](https://learn.arm.com/learning-paths/laptops-and-desktops/dgx_spark_isaac_robotics/4_isaac_rfl/). That example explains how to collect experience and tune PPO settings for a walking robot. You can continue here with Unity and PyTorch on Windows on Arm without installing Isaac Lab.
+
+## Check the training files in PowerShell
+
+Return to the PowerShell window where you installed PyTorch. If you closed it, open the folder containing `train.py` in File Explorer, type `powershell` in the address bar and press **Enter**.
+
+Run this block even if you kept the original window open. It sets `$py` to the Python executable in your virtual environment and `$player` to the Arm64 executable you built in Unity. Both paths start in the current folder.
+
+```powershell
+$py = ".\.venv\Scripts\python.exe"
+$player = ".\Build-Crawler-ARM64\CrawlerTutorial.exe"
+Test-Path -LiteralPath .\train.py -PathType Leaf
+Test-Path -LiteralPath $py -PathType Leaf
+Test-Path -LiteralPath $player -PathType Leaf
+```
+
+You should see one result for each file, in the same order.
+
+```output
+True
+True
+True
+```
+
+If any result is `False`, stop and correct the first missing file. Then run the block again.
+
+| Result | What to check |
+| --- | --- |
+| First | Open PowerShell in the extracted folder that contains `train.py` and `Assets`. |
+| Second | Repeat the virtual environment and PyTorch setup in that folder. |
+| Third | In Unity, exit Play Mode and select **Tools > Crawler > Build ARM64**. Wait for `CRAWLER_ARM64_BUILD_COMPLETE`. |
+
 ## Choose one network
 
 Start with `small` for your first run. To train the larger network instead, set `$model` to `'large'` in the next command block. Both networks receive the same 32 observations and control the same 20 actions.
@@ -15,13 +51,11 @@ Start with `small` for your first run. To train the larger network instead, set 
 | `small` | 96, 64 | 20,137 |
 | `large` | 512, 512, 512 | 1,095,209 |
 
-In `train.py`, the **actor** selects movements and the **critic** estimates future rewards. Both use the hidden layer widths you choose. The parameter count includes both networks and the parameters that control exploration.
-
-The trainer implements [Proximal Policy Optimization (PPO)](https://arxiv.org/abs/1707.06347). It estimates which actions worked better than expected and adjusts the actor to make those actions more likely. PPO clips part of the training objective to reduce the incentive to make large changes in a single update.
+The actor and critic both use the hidden layer widths you choose. The parameter count includes both networks and the parameters that control exploration.
 
 ## Run 150 updates
 
-In your project PowerShell window, use `$py` and `$player` from the previous pages. The model name and timestamp give each run a separate folder. Training starts with random weights.
+After all three checks return `True`, run the following commands in the same PowerShell window. Leave the Player closed. The trainer starts it for you, initializes the weights randomly and saves checkpoints in `.\runs\$run`. The model name and timestamp identify each run.
 
 Unity runs the physics simulation in the background without a graphics window. Follow the updates in PowerShell. You will see the robot move when you replay your checkpoints on the next page.
 

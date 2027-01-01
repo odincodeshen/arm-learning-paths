@@ -11,6 +11,7 @@ learning_objectives:
     - Trace how joint commands and rewards connect Unity to PyTorch
     - Train a policy from random weights and verify native CPU execution
     - Evaluate your saved policy and compare two network sizes on matched goals
+    - Test how changing the upright reward affects movement in an optional experiment
 prerequisites:
     - A Windows on Arm PC with graphics support for Unity
     - Unity Hub and Unity 6000.6.11f1 Arm64 Editor with Windows Arm64 Mono Player support and an active license
