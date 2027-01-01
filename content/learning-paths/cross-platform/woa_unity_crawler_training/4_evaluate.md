@@ -45,7 +45,9 @@ $after = "$folder\policy-150.pt"
 & $py -B .\train.py --player $player --model $model --compare $before --eval $after --watch
 ```
 
-Watch **01 Before training** and **02 After PPO training**. Both attempts use the same goal and turn off exploration. Compare **Goal distance** at decision 64. Let the window close automatically.
+The Unity Player runs the comparison once. It shows **01 Before training** first, then **02 After PPO training**. Both attempts use the same goal with exploration turned off. Compare **Goal distance** at decision 64 in each attempt.
+
+The window closes automatically after the second attempt. To replay the comparison without retraining, run the same `--watch` command again in the same PowerShell window.
 
 The Unity window shows the first of ten arenas. The terminal reports the mean distance across all ten, so the two distances can differ. The two camera captures below show the first arena from a small-model replay without the control panel. Use the green cube as a fixed reference point.
 
@@ -77,9 +79,23 @@ Run the following block as a single command, including the braces. One replay ca
 }
 ```
 
-Each attempt gets a new folder. The table appears only after the evaluation exits successfully, both checkpoints match your training report and both sets contain 50 trials. The first row uses the initial weights. The second uses the trained weights.
+Each evaluation creates a new folder under `runs`. Look for five lines that start with the seeds `71501` through `71505`. Here is an example from a large-model run on Windows on Arm.
 
-Here is the table from a small-model test with a freshly built Arm64 Player. Your values may differ.
+```output
+71501 -0.00715713482350111 10.448768615722656
+71502 -0.004246425814926624 10.376309394836426
+71503 -0.006071281619369984 10.409135818481445
+71504 -0.004460430238395929 10.541268348693848
+71505 -0.005609035491943359 10.648298263549805
+```
+
+Read each line from left to right. The first number is the **seed** that selects ten goals. The next two numbers show the **mean progress before training** and **mean progress after training** on those same goals.
+
+Progress measures how much closer the robot got to its goal. A negative value means it finished farther away on average. For seed `71501`, the trained robots closed the gap by about 10.45 of the initial 12 Unity units, leaving about 1.55 units on average.
+
+PowerShell displays the final table only after the evaluation exits successfully, both checkpoints match your training report and each checkpoint has 50 trials. The first row uses the initial weights and the second uses the trained weights. Look for the example that matches your selected model. Your values may differ.
+
+**Small model**
 
 ```output
  n mean_remaining within_two
@@ -88,7 +104,18 @@ Here is the table from a small-model test with a freshly built Arm64 Player. You
 50           1.75         35
 ```
 
-Look for a **lower** `mean_remaining` and a **higher** `within_two`. The first measures the average distance still to go. The second counts attempts that ended within two Unity units of the target. The reference policy did that in 35 of 50 attempts. This threshold describes proximity at the end of the episode. It does not require contact with the cube.
+**Large model**
+
+```output
+ n     mean_remaining within_two
+ -     -------------- ----------
+50 12.005508861541749          0
+50  1.515244216918946         36
+```
+
+Across all 50 goals, look for a **lower** `mean_remaining` (average distance left) and a **higher** `within_two` (number of trials that ended within two Unity units of the goal). The robot can meet this threshold without touching the cube.
+
+In the large-model example, the average distance left fell from 12.01 to 1.52 units. The trained robot finished within two units on **36 of 50 goals (72%)**, up from 0 of 50 before training.
 
 ## Compare the supplied small and large policies
 

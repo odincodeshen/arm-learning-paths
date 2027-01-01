@@ -1,6 +1,6 @@
 ---
 title: Experiment with reward shaping (optional)
-description: Change the upright bonus in Unity, retrain one policy on Windows on Arm and compare both controllers on the same 50 goals.
+description: Change the upright bonus in Unity, retrain on Windows on Arm, compare two policies on 50 goals and replay both on the same target.
 weight: 6
 draft: true
 layout: learningpathall
@@ -57,7 +57,7 @@ The edited line should look like this.
 reward = next-progress + 0.1f*upright;
 ```
 
-Return to Unity, wait for compilation to finish and select **Tools > Crawler > Build ARM64**. Wait for a new `CRAWLER_ARM64_BUILD_COMPLETE` message in the Console. Leave the Player closed.
+Return to Unity, wait for compilation to finish and select **Tools > Crawler > Build ARM64**. Wait for a **new** `CRAWLER_ARM64_BUILD_COMPLETE` message in the Console before starting training. If you start too soon, the entire run can use the old weight even if the build finishes during training. Leave the Player closed.
 
 Rebuilding changes how Unity scores each action. Replaying a saved policy uses its existing weights. To learn from the new scores, train again.
 
@@ -111,7 +111,9 @@ Run the entire block, including the braces. Both checkpoints come from update 15
 
 Scores appear only after both checkpoints pass the checks. For a weight mismatch, check the selected folder and rebuild the Player with the intended weight before retraining. Identical actors cannot show the effect of a policy change.
 
-Here, `baseline` means the policy trained with `0.015` and `trained` means the policy trained with `0.1`. For the small model with seed 241, the reference run printed the following results.
+Both policies have completed 150 updates. Here, `baseline` means the policy trained with `0.015` and `trained` means the policy trained with `0.1`. The upright score averages the body's vertical alignment over 64 decisions and 50 trials. A fully upright body scores 1.
+
+**Small model, training seed 241**
 
 ```output
   baseline  mean distance 1.75   within 2 units 35/50
@@ -120,9 +122,48 @@ baseline upright = 0.9538
 trained upright = 0.9498
 ```
 
-Did the larger bonus help? In this run, the robot finished farther away and stayed slightly less upright. The upright score averages the body's vertical alignment over 64 decisions and 50 trials. A fully upright body scores 1.
+**Large model, training seed 241**
 
-Compare distance, finishes within two units and upright scores. The bonus changes the scale of the total reward, so a higher total alone cannot tell you which robot walked better. Your results can differ. Even switching the order of the two checkpoints changed some individual distances in our tests.
+```output
+  baseline  mean distance 1.55   within 2 units 34/50
+   trained  mean distance 6.01   within 2 units 0/50
+baseline upright = 0.9116
+trained upright = 0.9151
+```
+
+Did the larger bonus help? In the large-model run, the mean upright score rose slightly, from 0.9116 to 0.9151. Yet the robot finished within two units of the goal on **0 of 50 trials**, down from **34 of 50 (68%)**. In the small-model run, both the upright score and the number of finishes within two units fell. Compare these measures directly because changing the bonus also changes the scale of the total reward.
+
+The same large policy finished within two units on 36 of 50 trials on the previous page and 34 of 50 here. It ran second there and first here. Two trials in the first group of ten goals went from inside to outside the two-unit threshold. Use the results from the same comparison when you assess the effect of the bonus.
+
+## Replay both policies on the same goal
+
+After the comparison succeeds, keep the same PowerShell window open. Run this block to load both saved policies without retraining. It uses the original folder in `$folder` and the new run name in `$variant`.
+
+```powershell
+$original = "$folder\policy-150.pt"
+$changed = ".\runs\$variant\policy-150.pt"
+& $py -B .\train.py --player $player --model $config.model --compare $original --eval $changed --watch
+if ($LASTEXITCODE -ne 0) { throw 'Replay failed.' }
+```
+
+The Player reuses the labels from the earlier replay. **Both robots are trained.** Use the episode number to identify the upright weight.
+
+| Player label | Upright weight | Checkpoint |
+| --- | ---: | --- |
+| **01 Before training** | 0.015 | `$original` |
+| **02 After PPO training** | 0.1 | `$changed` |
+
+Watch the gap between the robot and the green cube. At decision 64, read **Goal distance** for each policy. Which one finishes within two units? The window closes after the second episode. Run the block again to replay the pair.
+
+The replay automatically uses `71501`, the first of five **evaluation seeds**. Unity uses this number to generate the same ten target positions for both policies. The full 50-goal test uses seeds `71501` through `71505`. The training seed (`241` in this example) controls how the policy learns.
+
+These camera captures show the first robot in the large-model replay. The terminal reports the mean distance across all ten robots, so it can differ from the distance on screen.
+
+![The robot trained with the smaller upright bonus finishes close to the green cube, which partly obscures its body.#center](images/upright-0015.png "01 • Upright weight 0.015 • 1.43 units remaining at decision 64")
+
+![The robot trained with the larger upright bonus finishes well short of the same green cube.#center](images/upright-010.png "02 • Upright weight 0.1 • 6.24 units remaining at decision 64")
+
+For this goal, only the first policy finished within two units. Use the 50-goal results to check whether the pattern holds across other targets. A single final frame cannot show how upright the robot stayed throughout the episode.
 
 ## Check whether the result depends on the seed
 
@@ -142,4 +183,4 @@ Change `0.1f` back to `0.015f` in `Score()`, save the file and select **Tools > 
 
 ## What you have learned
 
-You changed one reward term, trained a second controller and tested both on matched goals. You can now distinguish a change in the score from a change in the robot's behavior.
+You changed one reward term, trained a second controller and replayed both policies on the same goal. You used 50 trials to check whether a higher upright score helped the robot reach its target.
