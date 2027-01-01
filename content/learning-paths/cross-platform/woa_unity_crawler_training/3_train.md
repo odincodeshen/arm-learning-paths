@@ -44,7 +44,7 @@ If any result is `False`, stop and correct the first missing file. Then run the 
 
 ## Choose one network
 
-Start with `small` for your first run. To train the larger network instead, set `$model` to `'large'` in the next command block. Both networks receive the same 32 observations and control the same 20 actions.
+Start with `small` for your first run. To train only the larger network, set `$model` to `'large'` in the next command block. Both networks receive the same 32 observations and control the same 20 actions. You only need one trained policy to continue to the next page.
 
 | Model | Hidden layer widths | Trainable parameters |
 | --- | --- | ---: |
@@ -84,6 +84,8 @@ The first two columns are the update and total training transitions. The third g
 
 **Progress is the reduction in distance.** Higher is better. An evaluation value of 10 means the robot finished two units from a goal that started 12 units away, on average.
 
+The chart shows two reference runs on a Windows on Arm PC, one for each network size. Both used training seed `241` and the same ten evaluation goals. Compare the `eval` values in your log with the curve for your model at the same update numbers. If you trained only the small network, follow the **Small** curve. You can [train the large network](#train-the-large-network-optional) after checking your first run.
+
 ![The small policy gains ground between updates 20 and 50, then fluctuates near ten units of progress. The large policy also fluctuates before reaching a similar final value.#center](images/training-progress.svg "Mean progress on the same ten evaluation goals at each checkpoint")
 
 The small policy dropped from 10.07 at update 60 to 8.88 at update 70. A single checkpoint can look worse even as the policy improves over the full run. The chart uses periodic evaluation data. You will test different goals on the next page.
@@ -99,9 +101,47 @@ $training | Select-Object machine, device, emulated, model, transitions, clean_e
 $training.initial_actor -ne $training.final_actor
 ```
 
-Check for `ARM64`, `cpu`, `False` for emulation, your chosen model, 96,000 transitions and a clean exit. The trainer checks the Python process and the Arm64 machine type of Python, `torch_cpu.dll` and the Unity executable. The Player also reports its architecture in `player.log`.
+The small network produced the following output on the reference Windows on Arm PC. If you trained the large network, expect `large` on the `model` line.
 
-The last expression compares fingerprints of the actor weights. A result of `True` means the weights changed. Keep `initial.pt` and `policy-150.pt` from this run together.
+```output
+machine     : ARM64
+device      : cpu
+emulated    : False
+model       : small
+transitions : 96000
+clean_exit  : True
+
+True
+```
+
+`machine` and `emulated` confirm that Python ran natively on Arm64. The trainer also checks the Arm64 machine type of the Python executable, `torch_cpu.dll` and the Unity executable. The Player reports its own architecture in `player.log`. The `device` field identifies the CPU as the PyTorch training device.
+
+Check that `transitions` reached `96000` and `clean_exit` is `True`. The separate `True` on the last line means the fingerprints of the initial and final actor weights differ. Keep `initial.pt` and `policy-150.pt` from this run together.
+
+## Train the large network (optional)
+
+If you trained `small` and want to compare both curves, run this block in the same PowerShell window. Skip it if you already trained `large` or want to go straight to the replay. The next page also lets you compare both models using the supplied checkpoints.
+
+Leave the Player closed. This second run uses the same 150 updates and default seed as the first run. It saves its checkpoints in a new folder and keeps your first run selected for the replay.
+
+```powershell
+$largeRun = "large-$([guid]::NewGuid().ToString('N'))"
+& $py -B -u .\train.py --player $player --model large --seed 241 --updates 150 --run $largeRun
+if ($LASTEXITCODE -ne 0) { throw 'Large model training failed. Check the new run folder.' }
+```
+
+Wait for `Complete`. Check the large model's report and display its folder name.
+
+```powershell
+$largeFolder = ".\runs\$largeRun"
+$largeTraining = Get-Content "$largeFolder\summary.json" -Raw -ErrorAction Stop | ConvertFrom-Json
+$largeTraining | Select-Object model, training_parameters, transitions, clean_exit
+$largeRun
+```
+
+Look for `large`, `1095209` parameters, `96000` transitions and `True`. Compare the `eval` values at updates 60 and 150. You can also find these values under `evaluation.mean_progress` in each run's `metrics.jsonl`. In the reference runs, the small network led at update 60 (10.07 versus 7.51), but both reached about 10.41 at update 150. Your values can differ.
+
+To replay the small policy, keep the current window open and go straight to **Watch your policy twice** on the next page. To replay the large policy, copy the folder name printed by `$largeRun`, open a new PowerShell window in the project folder and follow **Resume a previous training run**.
 
 ## What you have learned
 
