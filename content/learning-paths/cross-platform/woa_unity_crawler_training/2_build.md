@@ -77,4 +77,4 @@ The cube marks a position. An episode ends after 64 decisions, even if the robot
 
 ## What you have learned
 
-You traced one action through the simulator and calculated its reward. The trainer can now use many such decisions to update the policy.
+You built a native Windows Arm64 Unity Player that simulates ten robots sharing one policy. You traced how the Python trainer on the same PC receives an observation, sends joint commands to Unity and gets a reward for the resulting movement.

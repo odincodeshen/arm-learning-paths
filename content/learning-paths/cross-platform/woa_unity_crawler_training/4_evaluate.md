@@ -146,6 +146,6 @@ These 50 trials test two fixed policies on different goals. They cannot establis
 
 ## What you have learned
 
-You trained and reloaded a robot controller on Windows on Arm, checked that the correct weights ran and measured how close the robot finished to its goals. You also saw why outcomes on individual goals can reveal differences that a single total hides.
+On a single Windows on Arm PC, you simulated the robot in Unity, trained its controller with PyTorch and reloaded the saved weights to see how the robot moved. You then tested the controller on 50 goals and compared two network sizes. Looking at individual goals showed how two policies with similar totals can succeed on different targets.
 
 To try the optional reward shaping experiment, keep this PowerShell window open. You will use your own trained checkpoint as the baseline.

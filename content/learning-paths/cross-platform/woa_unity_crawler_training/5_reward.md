@@ -8,7 +8,9 @@ layout: learningpathall
 
 ## Would a larger bonus keep the Crawler more upright?
 
-For this optional experiment, use your trained policy as a baseline and train one more policy with a larger upright bonus. Changing the feedback a robot receives to encourage a behavior is called **reward shaping**.
+With Unity and PyTorch running on the same Windows on Arm PC, you can change how the simulator rewards a movement, retrain the controller and watch how the robot responds. Changing the feedback a robot receives to encourage a behavior is called **reward shaping**.
+
+In this optional experiment, keep your trained policy as a baseline and train a second policy with a larger bonus for staying upright.
 
 With the original weight, a robot that stays fully upright for all 64 decisions earns up to `64 × 0.015 = 0.96` in upright bonuses. Raising the weight to `0.1` increases that maximum to `6.4`. Before you try it, predict whether the robot will stay more upright and whether it will finish closer to the cube.
 
@@ -183,4 +185,6 @@ Change `0.1f` back to `0.015f` in `Score()`, save the file and select **Tools > 
 
 ## What you have learned
 
-You changed one reward term, trained a second controller and replayed both policies on the same goal. You used 50 trials to check whether a higher upright score helped the robot reach its target.
+You changed one reward term in Unity, retrained the controller on the Arm CPU and replayed both policies on the same goal. Across 50 trials, the large model in the reference experiment stayed slightly more upright on average but finished farther from the target.
+
+To try another experiment on your Windows on Arm PC, change one training parameter at a time and test both policies on the same 50 goals.

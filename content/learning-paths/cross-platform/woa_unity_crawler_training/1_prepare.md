@@ -10,7 +10,9 @@ layout: learningpathall
 
 A four-legged robot starts 12 Unity units from a green cube. It has 64 decisions to get closer. You give it a reward for making progress and let it learn how to move its legs. At the end, you can run the same test with the weights it started with and the weights it learned.
 
-On one [Windows on Arm](https://learn.microsoft.com/en-us/windows/arm/overview) PC, [Unity](https://unity.com/) simulates the robot and [PyTorch](https://pytorch.org/) trains a **policy** on the CPU. A policy turns observations about the robot and its surroundings into joint commands. You can choose a small or large network. You only need to train one to complete this exercise.
+You can simulate the robot, train its controller and test what it learned on a single [Windows on Arm](https://learn.microsoft.com/en-us/windows/arm/overview) PC. [Unity](https://unity.com/) simulates the robot's movements. [PyTorch](https://pytorch.org/) uses the rewards from Unity to train a **policy** on the Arm CPU. For this exercise, you don't need a separate training server or a dedicated GPU for training.
+
+A policy turns observations about the robot and its surroundings into joint commands. You can choose a small or large network. You only need to train one to complete this exercise.
 
 The sample uses the robot, joint controls and scene assets from [Unity ML-Agents](https://github.com/Unity-Technologies/ml-agents). It adds a C# training interface and a Python trainer. You can start here without completing another Learning Path or installing the ML-Agents Python trainer.
 
@@ -108,4 +110,4 @@ Once the check passes, keep this PowerShell window open while you build the Unit
 
 ## What you have learned
 
-You identified the simulator, trainer and comparison files. Next, build the Unity application that the trainer will control.
+You identified the simulator, trainer and comparison files and verified that your Arm64 Python environment can load PyTorch. Next, build the Unity Player that the trainer will control.

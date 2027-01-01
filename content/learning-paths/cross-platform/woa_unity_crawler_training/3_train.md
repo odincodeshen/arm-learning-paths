@@ -145,4 +145,6 @@ To replay the small policy, keep the current window open and go straight to **Wa
 
 ## What you have learned
 
-You collected experience and checked that training changed the actor. Next, replay the two checkpoints to see whether those changes helped the robot move closer to its goal.
+You trained a policy from random weights on your Windows on Arm PC. PyTorch used 96,000 transitions from Unity to update the policy on the Arm CPU. You verified that Python, PyTorch and the Unity Player ran natively on Arm64 and that training changed the actor's weights.
+
+Next, replay the two checkpoints to see whether those changes helped the robot move closer to its goal.
