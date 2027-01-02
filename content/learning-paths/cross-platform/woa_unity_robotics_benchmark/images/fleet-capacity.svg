@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="392" viewBox="0 0 960 392" role="img" aria-labelledby="title desc">
+<title id="title">Real-time simulation capacity in nine offscreen trials</title>
+<desc id="desc">For 256 and 288 robots, every trial met both time and frame rate targets. For 320 robots, every trial missed both targets.</desc>
+<rect width="960" height="392" rx="14" fill="#f4f8fa"/>
+<g font-family="Segoe UI,Arial,sans-serif" font-size="18" fill="#133445">
+<text x="30" y="46" font-weight="bold">Robots</text>
+<text x="150" y="46" font-size="22" font-weight="bold">Real-time factor</text>
+<text x="580" y="46" font-size="22" font-weight="bold">Average FPS</text>
+<rect x="20" y="88" width="920" height="64" rx="8" fill="#fff"/>
+<text x="56" y="127" font-weight="bold" text-anchor="middle" font-size="22">256</text>
+<rect x="20" y="164" width="920" height="64" rx="8" fill="#fff"/>
+<text x="56" y="203" font-weight="bold" text-anchor="middle" font-size="22">288</text>
+<rect x="20" y="240" width="920" height="64" rx="8" fill="#fff"/>
+<text x="56" y="279" font-weight="bold" text-anchor="middle" font-size="22">320</text>
+<path d="M150 88V304" stroke="#d0e1e8"/><text x="150" y="331" text-anchor="middle" fill="#3e5969">0.93</text>
+<path d="M235 88V304" stroke="#d0e1e8"/><text x="235" y="331" text-anchor="middle" fill="#3e5969">0.95</text>
+<path d="M320 88V304" stroke="#d0e1e8"/><text x="320" y="331" text-anchor="middle" fill="#3e5969">0.97</text>
+<path d="M405 88V304" stroke="#d0e1e8"/><text x="405" y="331" text-anchor="middle" fill="#3e5969">0.99</text>
+<path d="M490 88V304" stroke="#d0e1e8"/><text x="490" y="331" text-anchor="middle" fill="#3e5969">1.01</text>
+<path d="M362.5 86V305" stroke="#234658" stroke-width="2" stroke-dasharray="6 4"/><text x="362.5" y="76" text-anchor="middle" font-weight="bold">0.98 target</text>
+<circle cx="439.78" cy="103" r="6.8" fill="#00766c"><title>256 robots, round 1, RTF 0.9982</title></circle>
+<circle cx="422.13" cy="179" r="6.8" fill="#00766c"><title>288 robots, round 1, RTF 0.9940</title></circle>
+<circle cx="244.07" cy="255" r="6.8" fill="#b34618"><title>320 robots, round 1, RTF 0.9521</title></circle>
+<circle cx="214.73" cy="272" r="6.8" fill="#b34618"><title>320 robots, round 2, RTF 0.9452</title></circle>
+<circle cx="430.89" cy="196" r="6.8" fill="#00766c"><title>288 robots, round 2, RTF 0.9961</title></circle>
+<circle cx="443.02" cy="120" r="6.8" fill="#00766c"><title>256 robots, round 2, RTF 0.9989</title></circle>
+<circle cx="444.84" cy="137" r="6.8" fill="#00766c"><title>256 robots, round 3, RTF 0.9994</title></circle>
+<circle cx="409.48" cy="213" r="6.8" fill="#00766c"><title>288 robots, round 3, RTF 0.9911</title></circle>
+<circle cx="252.88" cy="289" r="6.8" fill="#b34618"><title>320 robots, round 3, RTF 0.9542</title></circle>
+<path d="M580 88V304" stroke="#d0e1e8"/><text x="580" y="331" text-anchor="middle" fill="#3e5969">24</text>
+<path d="M641.82 88V304" stroke="#d0e1e8"/><text x="641.82" y="331" text-anchor="middle" fill="#3e5969">28</text>
+<path d="M703.64 88V304" stroke="#d0e1e8"/><text x="703.64" y="331" text-anchor="middle" fill="#3e5969">32</text>
+<path d="M765.45 88V304" stroke="#d0e1e8"/><text x="765.45" y="331" text-anchor="middle" fill="#3e5969">36</text>
+<path d="M827.27 88V304" stroke="#d0e1e8"/><text x="827.27" y="331" text-anchor="middle" fill="#3e5969">40</text>
+<path d="M889.09 88V304" stroke="#d0e1e8"/><text x="889.09" y="331" text-anchor="middle" fill="#3e5969">44</text>
+<path d="M672.73 86V305" stroke="#234658" stroke-width="2" stroke-dasharray="6 4"/><text x="672.73" y="76" text-anchor="middle" font-weight="bold">30 target</text>
+<circle cx="843.28" cy="103" r="6.8" fill="#00766c"><title>256 robots, round 1, FPS 41.04</title></circle>
+<circle cx="729.71" cy="179" r="6.8" fill="#00766c"><title>288 robots, round 1, FPS 33.69</title></circle>
+<circle cx="643.23" cy="255" r="6.8" fill="#b34618"><title>320 robots, round 1, FPS 28.09</title></circle>
+<circle cx="638.48" cy="272" r="6.8" fill="#b34618"><title>320 robots, round 2, FPS 27.78</title></circle>
+<circle cx="755.23" cy="196" r="6.8" fill="#00766c"><title>288 robots, round 2, FPS 35.34</title></circle>
+<circle cx="892.86" cy="120" r="6.8" fill="#00766c"><title>256 robots, round 2, FPS 44.24</title></circle>
+<circle cx="846.27" cy="137" r="6.8" fill="#00766c"><title>256 robots, round 3, FPS 41.23</title></circle>
+<circle cx="719.59" cy="213" r="6.8" fill="#00766c"><title>288 robots, round 3, FPS 33.03</title></circle>
+<circle cx="641.42" cy="289" r="6.8" fill="#b34618"><title>320 robots, round 3, FPS 27.97</title></circle>
+<text x="30" y="370" fill="#3e5969">Three trials per fleet size · 720p offscreen</text>
+<circle cx="604" cy="364" r="7" fill="#00766c"/><text x="620" y="370">Met target</text>
+<circle cx="765" cy="364" r="7" fill="#b34618"/><text x="781" y="370">Below target</text>
+</g></svg>
