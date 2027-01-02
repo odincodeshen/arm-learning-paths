@@ -1,5 +1,5 @@
 ---
-title: Train a quadruped robot with PyTorch and Unity on Windows on Arm
+title: Train a Robot Policy with PyTorch and Unity on Windows on Arm
 description: Train a four-legged robot from random weights on an Arm CPU, replay its actions in Unity, and compare two policy sizes on 50 goals.
 draft: true
 cascade:
